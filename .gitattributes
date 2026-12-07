@@ -1,0 +1,17 @@
+# Keep LF line endings in the repo and in working copies on every OS, so files don't all show as
+# changed when the project moves between macOS and Windows.
+* text=auto eol=lf
+
+# Binary files: never convert or diff
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.webp binary
+*.avif binary
+*.ico binary
+*.pdf binary
+*.woff binary
+*.woff2 binary
+*.mp4 binary
+*.webm binary

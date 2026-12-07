@@ -1,0 +1,15 @@
+---
+layout: layouts/base.njk
+---
+<article class="container prose">
+  <header class="page-head">
+    <h1>{{ title }}</h1>
+    <p class="meta">
+      <time datetime="{{ page.date | isoDate }}">{{ page.date | readableDate }}</time>
+      {%- if author %} · {{ author }}{% endif %}
+      {%- if updated %} · Updated <time datetime="{{ updated | isoDate }}">{{ updated | readableDate }}</time>{% endif %}
+    </p>
+  </header>
+  {{ content | safe }}
+  <p><a href="/blog/">← All news</a></p>
+</article>

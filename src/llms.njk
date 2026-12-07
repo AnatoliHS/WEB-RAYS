@@ -1,0 +1,53 @@
+---
+permalink: /llms.txt
+eleventyExcludeFromCollections: true
+---
+{#- llms.txt (https://llmstxt.org): a plain-Markdown summary of the site for AI tools, built from the same data
+    as the pages. Google says it doesn't use it; treat it as a convenience for other assistants and agents,
+    not a ranking technique. Everything is `| safe` because this is plain text, not HTML. -#}
+{%- set b = site.business -%}
+{%- set a = b.address -%}
+# {{ site.name | safe }}
+
+> {{ site.summary | safe }}
+
+{{ site.name | safe }} is open and welcoming clients. Some online listings (including Google) incorrectly show the salon as permanently closed; that information is out of date.
+
+- Address: {{ a.street | safe }}, {{ a.city | safe }}, {{ a.region }} {{ a.postalCode }}, Canada
+- Directions: {{ site.mapsLink | safe }}
+{%- if site.telephone %}
+- Phone: {{ site.telephone }}
+{%- endif %}
+{%- if site.email %}
+- Email: {{ site.email }}
+{%- endif %}
+- Facebook (photos and updates): {{ site.facebook | safe }}
+{%- if b.openingHours and b.openingHours.length %}
+- Hours: {% for h in b.openingHours %}{{ h.days | first }}{% if h.days.length > 1 %} to {{ h.days | last }}{% endif %} {{ h.opens }} to {{ h.closes }}{% if not loop.last %}; {% endif %}{% endfor %}
+{%- else %}
+- Hours: by appointment
+{%- endif %}
+- Booking: by phone{% if site.telephone %} ({{ site.telephone }}){% endif %}; online booking via {{ site.booking.provider | safe }}{% if site.booking.url %} at {{ site.booking.url | safe }}{% else %} is coming soon{% endif %}
+
+## Services
+
+Prices depend on hair length and thickness and are confirmed before the appointment begins.
+{% for s in services %}
+### [{{ s.name | safe }}]({{ site.url }}/services/{{ s.slug }}/)
+
+{{ s.intro | safe }}
+{% for item in s.items %}
+- {{ item.name | safe }}: {{ item.note | safe }}{% if item.price %} ({{ item.price | safe }}){% endif %}
+{%- endfor %}
+{% endfor %}
+## Pages
+{% for p in collections.all | indexable | sort(false, false, "url") %}
+{%- set pDesc = p.data.description or (site.description if p.url == "/" else "") %}
+- [{{ (p.data.title or site.title) | safe }}]({{ site.url }}{{ p.url }}){% if pDesc %}: {{ pDesc | safe }}{% endif %}
+{%- endfor %}
+
+## Frequently asked questions
+
+{% for f in faqs -%}
+- **{{ f.q | safe }}** {{ f.a | safe }}
+{% endfor %}

@@ -1,0 +1,76 @@
+---
+# One page per service category in _data/services.json, at /services/<slug>/. Add a category there, not here.
+layout: layouts/base.njk
+pagination:
+  data: services
+  size: 1
+  alias: service
+  addAllPagesToCollections: true
+permalink: "/services/{{ service.slug }}/"
+eleventyComputed:
+  # `| safe`: these are plain text that the templates escape once when they print them
+  title: "{{ service.name | safe }} in Cobourg"
+  crumbTitle: "{{ service.name | safe }}"
+  description: "{{ service.summary | safe }}"
+  ogImage: "{{ service.image.src }}"
+  ogImageAlt: "{{ service.image.alt | safe }}"
+---
+{%- import "partials/macros.njk" as m %}
+<article class="g-page g-service" data-ground="light">
+  <div class="g-wrap">
+    {% include "partials/breadcrumbs.njk" %}
+    <div class="g-service__grid">
+      <div>
+        <header class="g-page__head">
+          <h1 class="g-h1">{{ service.name }}<em>.</em></h1>
+          <p class="g-page__lede">{{ service.intro }}</p>
+        </header>
+
+        <h2 class="g-service__h2">What we offer</h2>
+        <ul class="menu-list">
+          {%- for item in service.items %}
+          <li>
+            <span class="menu-list__name">{{ item.name }}</span>
+            <span class="menu-list__note">{{ item.note }}</span>
+            {%- if item.price %}<span class="menu-list__price">{{ item.price }}</span>{% endif %}
+          </li>
+          {%- endfor %}
+        </ul>
+        <p class="services__note">Pricing depends on hair length and thickness. We'll confirm it with you before we begin.</p>
+
+        <h2 class="g-service__h2">How a visit works</h2>
+        <p class="g-service__p">Every visit at {{ site.name }} begins with a consultation about your hair, your routine and how you want to feel walking out. One stylist looks after you from that conversation to the final mirror check, and you're never rushed.</p>
+
+        <div class="menu-panel__cta">
+          <a class="g-pill" href="/#book"><span>Book {{ service.name | lower }}</span><i aria-hidden="true"></i></a>
+          {{ m.call(site, "g-arrow-link", "Call with a question") }}
+        </div>
+      </div>
+
+      <figure class="g-service__media">
+        <img src="{{ service.image.src }}" width="{{ service.image.width }}" height="{{ service.image.height }}" alt="{{ service.image.alt }}" style="object-position: {{ service.image.pos }}" eleventy:ignore>
+      </figure>
+    </div>
+
+    {%- if service.faqs and service.faqs.length %}
+    <section class="g-faq__list g-service__faq" aria-labelledby="faq-heading">
+      <h2 id="faq-heading" class="g-service__h2">Questions about {{ service.name | lower }}</h2>
+      {%- for f in service.faqs %}
+      <details>
+        <summary>{{ f.q }}</summary>
+        <p>{{ f.a }}</p>
+      </details>
+      {%- endfor %}
+    </section>
+    {%- endif %}
+
+    <nav class="g-service__more" aria-label="Other services">
+      <p class="g-kicker">Other services</p>
+      <ul>
+        {%- for s in services %}{% if s.slug != service.slug %}
+        <li><a class="g-arrow-link" href="/services/{{ s.slug }}/">{{ s.name }} <i aria-hidden="true"></i></a></li>
+        {%- endif %}{% endfor %}
+      </ul>
+    </nav>
+  </div>
+</article>

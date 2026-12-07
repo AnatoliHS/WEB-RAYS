@@ -1,0 +1,25 @@
+{
+  "_note": "Walking times for the Visit map legend. Generated from OpenStreetMap data by tools/visit-map/build_grand_map.py in the WEB-RAYS-SALON repo.",
+  "landmarks": [
+    {
+      "id": "hall",
+      "name": "Victoria Hall",
+      "minutes": 3
+    },
+    {
+      "id": "park",
+      "name": "Victoria Park",
+      "minutes": 7
+    },
+    {
+      "id": "beach",
+      "name": "Cobourg Beach",
+      "minutes": 9
+    },
+    {
+      "id": "station",
+      "name": "VIA Rail station",
+      "minutes": 15
+    }
+  ]
+}

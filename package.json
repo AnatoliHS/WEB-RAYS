@@ -1,0 +1,24 @@
+{
+  "name": "rays-beauty-salon",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Website for Rays Beauty Salon, 247 Division St, Cobourg, Ontario. Built on the ChasTech AI-ready Eleventy starter.",
+  "type": "module",
+  "scripts": {
+    "start": "eleventy --serve",
+    "build": "eleventy",
+    "clean": "node scripts/clean.mjs",
+    "audit": "node scripts/audit.mjs",
+    "check": "npm run clean && npm run build && npm run audit",
+    "test": "npm run check",
+    "placeholders": "node scripts/make-placeholders.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "devDependencies": {
+    "@11ty/eleventy": "3.1.7",
+    "@11ty/eleventy-img": "7.1.0",
+    "sharp": "0.35.5"
+  }
+}

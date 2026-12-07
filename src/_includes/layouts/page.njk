@@ -1,0 +1,17 @@
+---
+layout: layouts/base.njk
+---
+{#- A plain content page in the Grand look: breadcrumbs, a kicker, the <h1>, an optional lede, then the body. -#}
+<article class="g-page" data-ground="light">
+  <div class="g-wrap">
+    {% include "partials/breadcrumbs.njk" %}
+    <header class="g-page__head">
+      {%- if kicker %}<p class="g-kicker">{{ kicker }}</p>{% endif %}
+      <h1 class="g-h1">{{ heading or title }}</h1>
+      {%- if lede %}<p class="g-page__lede">{{ lede }}</p>{% endif %}
+    </header>
+    <div class="g-prose">
+      {{ content | safe }}
+    </div>
+  </div>
+</article>

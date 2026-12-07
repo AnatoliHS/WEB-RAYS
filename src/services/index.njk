@@ -1,0 +1,19 @@
+---
+layout: layouts/page.njk
+title: Hair services in Cobourg
+crumbTitle: Services
+heading: Services, considered.
+description: "Haircuts, colour, styling for weddings and events, and hair treatments at Rays Beauty Salon on Division Street in Cobourg, Ontario."
+lede: "Cuts, colour, styling and treatments in a calm, one-chair studio on Division Street. Pricing depends on hair length and thickness, and we confirm it with you before we begin."
+---
+<ul class="g-svc-grid">
+  {%- for s in services %}
+  <li class="g-svc">
+    <a href="/services/{{ s.slug }}/">
+      <figure class="g-svc__media"><img src="{{ s.image.src }}" width="{{ s.image.width }}" height="{{ s.image.height }}" alt="{{ s.image.alt }}" loading="lazy" style="object-position: {{ s.image.pos }}" eleventy:ignore></figure>
+      <h2 class="g-svc__t"><sup>0{{ loop.index }}</sup>{{ s.name }}</h2>
+      <p class="g-svc__p">{{ s.summary }}</p>
+    </a>
+  </li>
+  {%- endfor %}
+</ul>

@@ -1,0 +1,57 @@
+{#- Everything search engines, social apps and AI tools read about a page. Page front matter can set:
+    title, description, ogImage, ogImageAlt, noindex, pageType, preloadHero. Defaults come from _data/site.json. -#}
+{%- set isHome = page.url == "/" %}
+{%- set fullTitle = (title ~ " | " ~ site.name) if (title and not isHome) else (title or site.title) %}
+{%- set metaDesc = description or site.description %}
+{%- set pageUrl = site.url ~ page.url %}
+{%- set ogImg = site.url ~ (ogImage or site.image) %}
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ fullTitle }}</title>
+  <meta name="description" content="{{ metaDesc }}">
+  <meta name="robots" content="{{ 'noindex, nofollow' if noindex else 'index, follow, max-image-preview:large, max-snippet:-1' }}">
+  {%- if not noindex %}
+  <link rel="canonical" href="{{ pageUrl }}">
+  {%- endif %}
+
+  {#- Social previews (Open Graph is also read by Slack, iMessage, LinkedIn, Teams ...) #}
+  <meta property="og:type" content="{{ 'article' if 'posts' in (tags or []) else 'website' }}">
+  <meta property="og:site_name" content="{{ site.name }}">
+  <meta property="og:locale" content="{{ site.locale }}">
+  <meta property="og:title" content="{{ fullTitle }}">
+  <meta property="og:description" content="{{ metaDesc }}">
+  <meta property="og:url" content="{{ pageUrl }}">
+  <meta property="og:image" content="{{ ogImg }}">
+  <meta property="og:image:alt" content="{{ ogImageAlt or fullTitle }}">
+  {%- if not ogImage %}
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  {%- endif %}
+  <meta name="twitter:card" content="summary_large_image">
+
+  {#- Machine-readable versions of the site #}
+  <link rel="alternate" type="text/plain" href="/llms.txt" title="Site summary for AI tools">
+
+  {#- Structured data, built by lib/schema.js #}
+  {%- if jsonLd %}
+  <script type="application/ld+json">
+{{ jsonLd | jsonLd | safe }}
+  </script>
+  {%- endif %}
+
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <meta name="theme-color" content="{{ site.themeColor }}">
+
+  {#- Grand type: Inter Tight (display and text) and Instrument Serif italic (the feeling words) #}
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;400;500;600&family=Instrument+Serif:ital@0;1&display=swap">
+  {%- if preloadHero %}
+  <link rel="preload" as="image" href="/assets/img/hero-portrait.jpg" imagesrcset="/assets/img/hero-portrait-1000.jpg 1000w, /assets/img/hero-portrait.jpg 2000w" imagesizes="(orientation: portrait) 100vw, 52vw" fetchpriority="high">
+  {%- endif %}
+  <link rel="stylesheet" href="/assets/css/grand.css">
+  {#- Scroll animations only hide things when scripts run; without JS every section shows as written #}
+  <script>document.documentElement.classList.add("js")</script>
+</head>

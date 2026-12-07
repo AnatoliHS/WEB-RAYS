@@ -1,0 +1,36 @@
+{#- The Grand page's map: the painted view of downtown Cobourg (src/assets/salon images/cobourg-no-railway.png,
+    served as /assets/img/cobourg-map.webp) with its labels set over it. Coordinates are
+    the painting's own pixels (1807×870); each label sits on the street as painted.
+    Classes are shared with the drawn map (tools/visit-map/build_grand_map.py), so the
+    entrance, the pin and the legend links in grand.css and grand.js apply unchanged.
+    Marker ids match data-mark in grand.njk's legend (walking times: _data/grandMap.json). -#}
+<svg class="gmap gmap--art" viewBox="0 0 1807 870" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Illustrated map of downtown Cobourg. Rays Beauty Salon is at 247 Division Street, just north of King Street, a short walk from Victoria Hall, Victoria Park and the beach on Lake Ontario." xmlns="http://www.w3.org/2000/svg">
+  <g class="gm-base">
+    <image href="/assets/img/cobourg-map.webp" width="1807" height="870"/>
+  </g>
+
+  <g class="gm-labels">
+    <text transform="translate(330 266) rotate(-1.2)" dy="0.35em" text-anchor="middle">King St W</text>
+    <text transform="translate(1235 141) rotate(-7.5)" dy="0.35em" text-anchor="middle">King St E</text>
+    <text class="gm-lbl-div" transform="translate(790 72) rotate(70.7)" dy="0.35em" text-anchor="middle">Division Street</text>
+    <text class="gm-lbl-place" transform="translate(805 590)" dy="0.35em" text-anchor="middle">Harbour</text>
+    <text class="gm-lbl-place" transform="translate(1110 330)" dy="0.35em" text-anchor="middle">Victoria Park</text>
+  </g>
+
+  <text class="gm-lake-lbl" x="1360" y="750" text-anchor="middle">Lake <tspan class="gm-lake-lbl__em">Ontario.</tspan></text>
+
+  <g class="gm-marks">
+    <g class="gm-mark" data-mark="hall" transform="translate(698 236)"><circle r="17"/><text dy="0.35em" text-anchor="middle">01</text></g>
+    <g class="gm-mark" data-mark="park" transform="translate(1050 385)"><circle r="17"/><text dy="0.35em" text-anchor="middle">02</text></g>
+    <g class="gm-mark" data-mark="beach" transform="translate(1150 452)"><circle r="17"/><text dy="0.35em" text-anchor="middle">03</text></g>
+    <g class="gm-mark gm-mark--edge" data-mark="station" transform="translate(520 60)"><circle r="17"/><text dy="0.35em" text-anchor="middle">04</text><text class="gm-mark__off" x="28" dy="0.35em">↑ VIA Rail station</text></g>
+  </g>
+
+  <g class="gm-pin" transform="translate(822 172)">
+    <circle class="gm-pin__pulse" r="22"/><circle class="gm-pin__pulse gm-pin__pulse--2" r="22"/>
+    <circle class="gm-pin__disc" r="22"/>
+    <g class="gm-pin__tag"><rect x="34" y="-30" width="196" height="60" rx="30"/>
+      <text class="gm-pin__name" x="58" y="-2">Rays<tspan class="gm-pin__dot">.</tspan></text>
+      <text class="gm-pin__addr" x="58" y="17">247 Division St</text></g>
+  </g>
+</svg>

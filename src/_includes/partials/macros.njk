@@ -1,0 +1,9 @@
+{#- Tap-to-call link once site.telephone is set in _data/site.json, and a quiet notice until then.
+    Usage: {% import "partials/macros.njk" as m %} {{ m.call(site, "g-arrow-link", "Call with a question") }} -#}
+{% macro call(site, cls="g-underline", label="") -%}
+  {%- if site.telephone -%}
+    <a class="{{ cls }}" href="tel:{{ site.telephone | replace(r/[^\d+]/g, '') }}">{{ label or ('Call ' + site.telephone) }}</a>
+  {%- else -%}
+    <span class="phone-pending">Phone number coming soon</span>
+  {%- endif -%}
+{%- endmacro %}

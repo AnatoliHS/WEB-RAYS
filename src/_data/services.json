@@ -1,0 +1,54 @@
+[
+  {
+    "slug": "cut-and-style",
+    "name": "Cut & Style",
+    "summary": "Women's, men's and children's haircuts in Cobourg, each starting with a conversation about your hair and routine.",
+    "intro": "Every cut starts with a conversation about your hair, your routine and how you want to feel walking out.",
+    "image": { "src": "/assets/img/services/cut.jpg", "width": 933, "height": 1400, "pos": "50% 25%", "alt": "Woman with a choppy blonde pixie cut and round glasses" },
+    "items": [
+      { "name": "Women's cut & style", "note": "Wash, cut, blow-dry finish", "price": "" },
+      { "name": "Men's cut", "note": "Clippers, scissors, tidy finish", "price": "" },
+      { "name": "Children's cut", "note": "Ages 12 and under", "price": "" }
+    ],
+    "faqs": []
+  },
+  {
+    "slug": "colour",
+    "name": "Colour",
+    "summary": "Root touch-ups, full colour and highlights in Cobourg, matched to your skin tone and the upkeep you want.",
+    "intro": "Soft, lived-in colour or a confident change, always matched to your skin tone and the upkeep you want.",
+    "image": { "src": "/assets/img/services/colour.jpg", "width": 933, "height": 1060, "pos": "50% 30%", "alt": "Woman with long, wavy lavender-tinted hair, looking down" },
+    "items": [
+      { "name": "Root touch-up", "note": "Grey coverage or regrowth", "price": "" },
+      { "name": "Full colour", "note": "Single process, root to end", "price": "" },
+      { "name": "Highlights & foils", "note": "Partial or full head", "price": "" }
+    ],
+    "faqs": []
+  },
+  {
+    "slug": "styling",
+    "name": "Styling & Occasions",
+    "summary": "Blow-dries, up-dos and bridal hair in Cobourg for weddings, events and photos, with a trial to plan the look.",
+    "intro": "For weddings, events, photos, or just because. Book a trial and we will plan the look together.",
+    "image": { "src": "/assets/img/services/styling.jpg", "width": 931, "height": 1400, "pos": "50% 30%", "alt": "Bridal half-up style with loose waves and a pearl hair vine, seen from behind" },
+    "items": [
+      { "name": "Blow-dry & finish", "note": "Smooth, bouncy or textured", "price": "" },
+      { "name": "Up-do", "note": "Formal and special occasion", "price": "" },
+      { "name": "Bridal hair", "note": "Trial and wedding-day styling", "price": "" }
+    ],
+    "faqs": []
+  },
+  {
+    "slug": "treatments",
+    "name": "Treatments",
+    "summary": "Deep conditioning, scalp treatments and perms in Cobourg to restore softness, strength and shine.",
+    "intro": "Restore softness, strength and shine with treatments chosen for your hair's condition.",
+    "image": { "src": "/assets/img/services/care.jpg", "width": 1400, "height": 933, "pos": "10% 50%", "alt": "Long, glossy, defined brown curls seen from behind" },
+    "items": [
+      { "name": "Deep conditioning", "note": "Moisture and repair mask", "price": "" },
+      { "name": "Scalp treatment", "note": "Cleanse, massage, rebalance", "price": "" },
+      { "name": "Perm", "note": "Body, wave or curl", "price": "" }
+    ],
+    "faqs": []
+  }
+]

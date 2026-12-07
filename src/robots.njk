@@ -1,0 +1,18 @@
+---
+permalink: /robots.txt
+eleventyExcludeFromCollections: true
+---
+# Everything is open to search engines and AI crawlers.
+User-agent: *
+Allow: /
+
+# To keep a site out of AI model training while staying in AI search and assistants, uncomment these.
+# (GPTBot / Google-Extended / ClaudeBot / CCBot are training crawlers; OAI-SearchBot, ChatGPT-User,
+#  Claude-SearchBot, Claude-User and PerplexityBot fetch pages to answer questions and cite them.)
+# User-agent: GPTBot
+# User-agent: Google-Extended
+# User-agent: ClaudeBot
+# User-agent: CCBot
+# Disallow: /
+
+Sitemap: {{ site.url }}/sitemap.xml

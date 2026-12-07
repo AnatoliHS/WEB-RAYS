@@ -1,0 +1,10 @@
+{#- The visible trail; the same list feeds the BreadcrumbList structured data (lib/schema.js) -#}
+{%- if crumbs and crumbs.length %}
+<nav class="breadcrumbs" aria-label="Breadcrumb">
+  <ol>
+    {%- for c in crumbs %}
+    <li>{% if loop.last %}<span aria-current="page">{{ c.label }}</span>{% else %}<a href="{{ c.url }}">{{ c.label }}</a>{% endif %}</li>
+    {%- endfor %}
+  </ol>
+</nav>
+{%- endif %}

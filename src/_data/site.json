@@ -1,0 +1,57 @@
+{
+  "_readme": "The salon's facts, in one place. Every page's meta tags, structured data (JSON-LD), footer and llms.txt read from here. Empty values are left out of the structured data and fall back to 'By appointment' / 'Phone number coming soon' on the page.",
+
+  "name": "Rays Beauty Salon",
+  "shortName": "Rays",
+  "legalName": "",
+  "url": "https://www.example.com",
+  "title": "Rays Beauty Salon | Hair salon in Cobourg, Ontario",
+  "tagline": "Hair & beauty in the heart of Cobourg.",
+  "description": "Rays Beauty Salon is a hair and beauty studio on Division Street in Cobourg, Ontario. Cuts, colour, styling and treatments in a calm, welcoming space.",
+  "summary": "Rays Beauty Salon is a personal hair salon at 247 Division Street in Cobourg, Ontario, offering cuts, colour, styling for occasions and hair treatments. Every visit starts with a consultation, and one stylist looks after you from start to finish.",
+  "language": "en-CA",
+  "locale": "en_CA",
+  "themeColor": "#0e0d0c",
+
+  "logo": "/logo.png",
+  "image": "/og.jpg",
+
+  "email": "",
+  "telephone": "",
+
+  "facebook": "https://www.facebook.com/p/Rays-Beauty-Salon-100066715664153/",
+  "mapsLink": "https://www.google.com/maps/search/?api=1&query=247+Division+St,+Cobourg,+ON+K9A+3P9",
+
+  "booking": {
+    "_note": "Vagaro: paste the booking page link into 'url'. While it is empty the Book block points to the Visit section and says online booking opens soon.",
+    "provider": "Vagaro",
+    "url": ""
+  },
+
+  "business": {
+    "type": "HairSalon",
+    "priceRange": "",
+    "address": {
+      "street": "247 Division St",
+      "city": "Cobourg",
+      "region": "ON",
+      "postalCode": "K9A 3P9",
+      "country": "CA"
+    },
+    "showAddress": true,
+    "geo": { "latitude": null, "longitude": null },
+    "areaServed": ["Cobourg"],
+    "_openingHours_help": "Leave empty while the salon is by appointment. Format: { \"days\": [\"Tuesday\", \"Wednesday\"], \"opens\": \"09:00\", \"closes\": \"17:00\" }",
+    "openingHours": [],
+    "founder": { "name": "", "jobTitle": "Owner", "sameAs": [] }
+  },
+
+  "sameAs": ["https://www.facebook.com/p/Rays-Beauty-Salon-100066715664153/"],
+
+  "nav": [
+    { "label": "Studio", "url": "/#studio" },
+    { "label": "Services", "url": "/#services" },
+    { "label": "Gallery", "url": "/#gallery" },
+    { "label": "Visit", "url": "/#visit" }
+  ]
+}

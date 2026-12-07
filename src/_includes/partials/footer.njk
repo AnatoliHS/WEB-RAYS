@@ -1,0 +1,35 @@
+{#- Grand sign-off footer. Name, address and phone on every page, matching the structured data exactly
+    (the audit checks the phone). -#}
+{%- import "partials/macros.njk" as m %}
+{%- set a = site.business.address %}
+<footer class="g-foot" data-ground="dark">
+  <div class="g-wrap g-foot__top">
+    <p class="g-foot__hello">See you <em>soon.</em></p>
+    <nav class="g-foot__cols" aria-label="Footer">
+      <ul>
+        {%- for item in site.nav %}
+        <li><a href="{{ item.url }}">{{ item.label }}</a></li>
+        {%- endfor %}
+      </ul>
+      <ul>
+        {%- for s in services %}
+        <li><a href="/services/{{ s.slug }}/">{{ s.name }}</a></li>
+        {%- endfor %}
+      </ul>
+      <ul>
+        <li><a href="/#book">Book</a></li>
+        <li><a href="{{ site.facebook }}" target="_blank" rel="noopener">Facebook</a></li>
+        <li><a href="{{ site.mapsLink }}" target="_blank" rel="noopener">Directions</a></li>
+      </ul>
+    </nav>
+  </div>
+  <p class="g-foot__mark" aria-hidden="true">{{ site.shortName }}<span>.</span></p>
+  <div class="g-wrap g-foot__base">
+    <p>&copy; {{ year }} {{ site.legalName or site.name }}. All rights reserved.</p>
+    <address>
+      {{ site.name }} · {% if site.business.showAddress %}{{ a.street }}, {% endif %}{{ a.city }}, {{ a.region }}{% if site.business.showAddress %} {{ a.postalCode }}{% endif %}
+      {%- if site.telephone %} · {{ m.call(site) }}{% endif %}
+      {%- if site.email %} · <a href="mailto:{{ site.email }}">{{ site.email }}</a>{% endif %}
+    </address>
+  </div>
+</footer>

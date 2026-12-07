@@ -1,0 +1,13 @@
+{#- Usage: {% set faqList = faqs %}{% include "partials/faq.njk" %}
+    Native <details>, so answers are in the HTML and open without JavaScript. -#}
+{%- if faqList and faqList.length %}
+<section class="faq" aria-labelledby="faq-heading">
+  <h2 id="faq-heading">{{ faqHeading or "Frequently asked questions" }}</h2>
+  {%- for f in faqList %}
+  <details>
+    <summary>{{ f.q }}</summary>
+    <p>{{ f.a }}</p>
+  </details>
+  {%- endfor %}
+</section>
+{%- endif %}
