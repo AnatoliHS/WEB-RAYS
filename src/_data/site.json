@@ -48,6 +48,8 @@
 
   "sameAs": ["https://www.facebook.com/p/Rays-Beauty-Salon-100066715664153/"],
 
+  "credit": { "text": "Web design and development by", "label": "chastech.ca", "url": "https://chastech.ca" },
+
   "nav": [
     { "label": "Studio", "url": "/#studio" },
     { "label": "Services", "url": "/#services" },

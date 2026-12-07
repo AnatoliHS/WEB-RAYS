@@ -203,7 +203,7 @@ requestAnimationFrame(() => requestAnimationFrame(() => root.classList.add("g-bg
 
 // ---------- Reveal on scroll (siblings stagger) ----------
 (() => {
-  const els = document.querySelectorAll(".g-sechead, .services__tabs, .services__body, .g-facts > div, .g-cta, .g-promise .g-kicker, .g-foot__hello");
+  const els = document.querySelectorAll(".g-sechead, .services__tabs, .services__picker, .services__body, .g-facts > div, .g-cta, .g-promise .g-kicker, .g-foot__hello");
   els.forEach((el) => {
     el.classList.add("g-rise");
     const sibs = [...el.parentElement.children].filter((c) => c.matches(el.tagName));
@@ -352,10 +352,12 @@ const artFor = (id) => {
     if (on && !reduce) { void p.offsetWidth; p.classList.add("is-entering"); }
   });
 
+  const picker = document.getElementById("services-picker");
   const select = (tab) => {
     const id = tab.dataset.id;
     if (id === active) return;
     active = id;
+    if (picker) picker.value = id;
     tabs.forEach((t) => {
       const on = t === tab;
       t.setAttribute("aria-selected", String(on));
@@ -376,6 +378,11 @@ const artFor = (id) => {
       select(next);
     });
   });
+
+  if (picker) {
+    picker.value = active;
+    picker.addEventListener("change", () => select(tabs.find((t) => t.dataset.id === picker.value)));
+  }
 
   // first cluster pours in once its photos are decoded and the section is in view
   const playIntro = render(active, { intro: true });

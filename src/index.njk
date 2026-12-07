@@ -29,8 +29,9 @@ preloadHero: true
     </figure>
     <div class="g-wrap g-hero__copy">
       <h1 id="g-hero-title" class="g-display g-hero__title">
-        <span class="g-line"><span>Hair that</span></span>
-        <span class="g-line"><span>feels like <em>you.</em></span></span>
+        <span class="g-line"><span>Hair &amp; beauty</span></span>
+        <span class="g-line"><span>in the heart</span></span>
+        <span class="g-line"><span>of <em>{{ a.city }}.</em></span></span>
       </h1>
       <div class="g-hero__meta">
         <p>A personal salon on Division Street for cuts, colour and styling, taken at your pace.</p>
@@ -118,8 +119,17 @@ preloadHero: true
 
     <div class="services__tabs" role="tablist" aria-label="Service categories">
       {%- for s in services %}
-      <button class="services__tab" role="tab" id="tab-{{ s.slug }}" data-id="{{ s.slug }}" aria-controls="panel-{{ s.slug }}" aria-selected="{{ 'true' if loop.first else 'false' }}" {% if not loop.first %}tabindex="-1"{% endif %}><sup>0{{ loop.index }}</sup>{{ s.name }}</button>
+      <button class="services__tab" role="tab" id="tab-{{ s.slug }}" data-id="{{ s.slug }}" aria-controls="panel-{{ s.slug }}" aria-selected="{{ 'true' if loop.first else 'false' }}" {% if not loop.first %}tabindex="-1"{% endif %}>{{ s.name }}</button>
       {%- endfor %}
+    </div>
+    {#- on phones the four tabs don't fit on one line, so grand.js drives the same panels from this native dropdown -#}
+    <div class="services__picker">
+      <label class="sr-only" for="services-picker">Service category</label>
+      <select id="services-picker">
+        {%- for s in services %}
+        <option value="{{ s.slug }}">{{ s.name }}</option>
+        {%- endfor %}
+      </select>
     </div>
 
     <div class="services__body">

@@ -216,23 +216,31 @@ html.g-bg .g-nav.is-scrolled .g-nav__links a:hover { background: color-mix(in sr
 /* mobile sheet */
 .g-sheet {
   position: fixed; inset: 0; z-index: 90;
-  display: flex; flex-direction: column; justify-content: flex-end;
+  display: flex; flex-direction: column; justify-content: flex-start;
   padding: calc(var(--nav-h) + 2rem) var(--gutter) 2rem;
-  background: var(--teal); color: var(--paper);
+  background: var(--ink); color: var(--paper);
   clip-path: inset(0 0 100% 0); transition: clip-path 0.8s var(--ease-osmo);
 }
 .g-sheet.is-open { clip-path: inset(0 0 0 0); }
 .g-sheet nav { display: flex; flex-direction: column; }
 .g-sheet nav a {
-  display: flex; align-items: baseline; gap: 1rem;
+  display: flex; justify-content: center;
   padding-block: 0.35rem; border-bottom: 1px solid var(--line-light);
   font-size: clamp(3rem, 15vw, 6rem); font-weight: 500; letter-spacing: -0.055em; line-height: 1;
   opacity: 0; transform: translateY(40%);
   transition: opacity 0.5s ease, transform 0.8s var(--ease-osmo);
 }
-.g-sheet nav a small { font-size: 0.875rem; letter-spacing: 0; color: var(--accent-soft); }
 .g-sheet.is-open nav a { opacity: 1; transform: none; transition-delay: calc(0.18s + var(--i) * 0.05s); }
-.g-sheet__foot { margin-top: 2rem; color: var(--teal-light); }
+/* studio photo under the links: shrinks (cropping) on short screens rather than pushing the address off */
+.g-sheet__media {
+  flex: 0 1 auto; min-height: 0; margin-top: 2rem;
+  border-radius: calc(var(--radius) * 0.7); overflow: hidden;
+  opacity: 0; transform: translateY(1.5rem);
+  transition: opacity 0.5s ease, transform 0.8s var(--ease-osmo);
+}
+.g-sheet__media img { display: block; width: 100%; height: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
+.g-sheet.is-open .g-sheet__media { opacity: 1; transform: none; transition-delay: calc(0.18s + var(--i) * 0.05s); }
+.g-sheet__foot { margin-top: auto; padding-top: 2rem; text-align: center; color: var(--mute-light); }
 body.sheet-open { overflow: hidden; }
 body.sheet-open .g-nav { color: var(--paper); background: transparent; backdrop-filter: none; transform: none; }
 
@@ -249,7 +257,7 @@ body.sheet-open .g-nav { color: var(--paper); background: transparent; backdrop-
    headline runs over onto the photo. Exactly one screen; the copy (
    headline, intro line and "See our services") always fits in it. The headline is
    capped by height as well as width: --hero-chrome is everything on screen
-   except the two headline lines, and 1.95em is those two lines at
+   except the three headline lines, and 2.85em is those three lines at
    line-height 0.88 plus the masks' room for descenders. */
 .g-hero__stage {
   position: relative; isolation: isolate;
@@ -283,7 +291,7 @@ body.sheet-open .g-nav { color: var(--paper); background: transparent; backdrop-
   padding-top: calc(var(--nav-h) + clamp(1.5rem, 6vh, 5rem));
   padding-bottom: clamp(1.25rem, 4vh, 3rem);
 }
-.g-hero__title { font-size: min(var(--fs-display), calc((100svh - var(--hero-chrome)) / 1.95)); }
+.g-hero__title { font-size: min(var(--fs-display), calc((100svh - var(--hero-chrome)) / 2.85)); }
 .g-hero__title { display: flex; flex-direction: column; margin-left: -0.05em; }
 /* each line rises out of its own mask */
 .g-line { display: block; overflow: hidden; padding-bottom: 0.2em; margin-bottom: -0.2em; }
@@ -291,6 +299,7 @@ body.sheet-open .g-nav { color: var(--paper); background: transparent; backdrop-
 .js .g-line > span { transform: translateY(calc(100% + 0.5em)); }
 .js .is-loaded .g-line > span { transform: none; transition: transform 1.3s var(--ease-osmo); }
 .js .is-loaded .g-line:nth-child(2) > span { transition-delay: 0.09s; }
+.js .is-loaded .g-line:nth-child(3) > span { transition-delay: 0.18s; }
 .g-hero__title em { color: var(--accent-soft); }
 
 .g-hero__meta {
@@ -431,11 +440,30 @@ body.sheet-open .g-nav { color: var(--paper); background: transparent; backdrop-
   font-size: clamp(1.25rem, 2.3vw, 2.25rem); font-weight: 500; letter-spacing: -0.045em; line-height: 1.1;
   color: var(--mute-light); transition: color 0.35s ease;
 }
-.services__tab sup { font-size: 0.4em; letter-spacing: 0; margin-right: 0.35em; vertical-align: 1.2em; }
 .services__tab::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; background: var(--teal); transform: scaleX(0); transform-origin: 0 50%; transition: transform 0.6s var(--ease-osmo); }
 .services__tab:hover { color: var(--ink); }
 .services__tab[aria-selected="true"] { color: var(--ink); }
 .services__tab[aria-selected="true"]::after { transform: scaleX(1); }
+/* phones: a native dropdown in place of the tab row */
+.services__picker { display: none; position: relative; margin-bottom: 2rem; border-bottom: 2px solid var(--teal); }
+.services__picker select {
+  appearance: none; -webkit-appearance: none; width: 100%; height: auto; padding: 0 2.5rem 0.6rem 0;
+  border: 0; border-radius: 0; background: none; color: var(--ink); cursor: pointer;
+  font: inherit; font-size: clamp(1.75rem, 8vw, 2.25rem); font-weight: 500; letter-spacing: -0.045em;
+  line-height: 1.35; /* a select clips its text to its line box: 1.1 cut off the g and y descenders */
+}
+/* no box on tap (some phones treat a tapped select as keyboard focus); focus shows as a thicker underline instead */
+.services__picker select { -webkit-tap-highlight-color: transparent; }
+.services__picker select:focus, .services__picker select:focus-visible { outline: none; box-shadow: none; }
+.services__picker:focus-within { border-bottom-color: var(--ink); }
+.services__picker::after {
+  content: ""; position: absolute; right: 0.35rem; top: calc((100% - 0.6rem) / 2 - 0.55rem); width: 0.7rem; height: 0.7rem;
+  border-right: 2px solid var(--ink); border-bottom: 2px solid var(--ink); transform: rotate(45deg); pointer-events: none;
+}
+@media (max-width: 640px) {
+  .js .services__tabs { display: none; }
+  .js .services__picker { display: block; }
+}
 
 .services__body { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: clamp(2.5rem, 7vw, 8rem); align-items: center; }
 .services__panels { display: grid; }
@@ -794,6 +822,9 @@ body.sheet-open .g-nav { color: var(--paper); background: transparent; backdrop-
 .g-foot__cols a:hover { color: var(--paper); }
 .g-foot__mark {
   margin: clamp(2rem, 5vw, 4rem) 0 0;
+  /* line-height 0.95 leaves the "y" descender (about 0.24em in Inter Tight) hanging below the box and into
+     the base row; the padding gives it room so every letter sits above the rule */
+  padding-bottom: 0.16em;
   font-size: 41vw; font-weight: 600; letter-spacing: -0.075em; line-height: 0.95;
   white-space: nowrap; text-align: center;
 }
@@ -835,6 +866,7 @@ body.sheet-open .g-nav { color: var(--paper); background: transparent; backdrop-
 
 html:not(.js) .g-nav { background: rgba(245, 240, 232, 0.94); }
 html:not(.js) .services__tabs,
+html:not(.js) .services__picker,
 html:not(.js) .services__stage { display: none; }
 html:not(.js) .services__body { grid-template-columns: minmax(0, 1fr); }
 html:not(.js) .services__panels { display: grid; gap: clamp(3rem, 6vw, 5rem); max-width: 60rem; }

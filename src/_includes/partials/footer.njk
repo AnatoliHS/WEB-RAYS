@@ -31,5 +31,8 @@
       {%- if site.telephone %} · {{ m.call(site) }}{% endif %}
       {%- if site.email %} · <a href="mailto:{{ site.email }}">{{ site.email }}</a>{% endif %}
     </address>
+    {%- if site.credit %}
+    <p class="g-foot__credit">{{ site.credit.text }} <a href="{{ site.credit.url }}" target="_blank" rel="noopener">{{ site.credit.label }}</a></p>
+    {%- endif %}
   </div>
 </footer>

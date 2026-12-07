@@ -15,9 +15,10 @@
 <div class="g-sheet" id="g-sheet" hidden>
   <nav aria-label="Mobile">
     {%- for item in site.nav %}
-    <a href="{{ item.url }}" style="--i:{{ loop.index0 }}"><small>0{{ loop.index }}</small>{{ item.label }}.</a>
+    <a href="{{ item.url }}" style="--i:{{ loop.index0 }}">{{ item.label }}.</a>
     {%- endfor %}
-    <a href="/#book" style="--i:{{ site.nav.length }}"><small>0{{ site.nav.length + 1 }}</small>Book.</a>
+    <a href="/#book" style="--i:{{ site.nav.length }}">Book.</a>
   </nav>
+  <figure class="g-sheet__media" style="--i:{{ site.nav.length + 1 }}"><img src="/assets/img/studio-detail.jpg" width="1000" height="750" loading="lazy" alt="Bright salon interior with tall windows, mirrors and a row of styling chairs" eleventy:ignore></figure>
   <p class="g-sheet__foot">{{ site.business.address.street }}, {{ site.business.address.city }}</p>
 </div>
