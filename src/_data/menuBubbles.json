@@ -1,4 +1,4 @@
-{"_note":"Circle clusters for the Services section, one per service slug in services.json (drawn by assets/js/grand.js). x/y are the circle centre and d its diameter, all in % of a square stage. Circles that share an id across layouts glide between positions; the rest shrink out and pop in. Photos are 640px copies in src/assets/img/bubbles/.","cut-and-style":[
+{"_note":"Circle clusters for the Services section, one per service slug in services.json, plus \"all\": the one wide cluster shown on phones (drawn by assets/js/grand.js). x/y are the circle centre and d its diameter, all in % of a square stage. Circles that share an id across layouts glide between positions; the rest shrink out and pop in. Photos are 640px copies in src/assets/img/bubbles/.","cut-and-style":[
   {"id":"cut-main","img":"/assets/img/bubbles/cut.jpg","pos":"50% 25%","x":40,"y":60,"d":44},
   {"id":"cut-profile","img":"/assets/img/bubbles/sunset-profile.jpg","pos":"55% 30%","x":62,"y":20,"d":30},
   {"id":"consult","text":"Consultation first","tone":"onyx","x":30,"y":26,"d":22},
@@ -33,4 +33,11 @@
   {"id":"care-move","img":"/assets/img/bubbles/movement.jpg","pos":"50% 30%","x":17,"y":62,"d":26},
   {"id":"care-lob","img":"/assets/img/bubbles/textured-lob.jpg","pos":"50% 40%","x":30,"y":89,"d":18},
   {"id":"care-scalp","text":"Scalp treatment","tone":"champagne","x":88,"y":83,"d":17},
-  {"id":"dot","tone":"dot","x":91,"y":50,"d":7}]}
+  {"id":"dot","tone":"dot","x":91,"y":50,"d":7}],
+"all":[
+  {"id":"colour-main","img":"/assets/img/bubbles/colour.jpg","pos":"50% 30%","x":49.14,"y":33.14,"d":48},
+  {"id":"cut-main","img":"/assets/img/bubbles/cut.jpg","pos":"50% 25%","x":84.86,"y":17.71,"d":29.14},
+  {"id":"care-main","img":"/assets/img/bubbles/care.jpg","pos":"10% 50%","x":85.14,"y":48,"d":26.29},
+  {"id":"styling-main","img":"/assets/img/bubbles/styling.jpg","pos":"50% 30%","x":14.29,"y":17.71,"d":24},
+  {"id":"cut-women","text":"Women's cut & style","tone":"sand","x":16.57,"y":45.71,"d":18.29},
+  {"id":"dot","tone":"dot","x":29.71,"y":59.14,"d":4.57}]}

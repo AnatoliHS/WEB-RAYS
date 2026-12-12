@@ -17,7 +17,7 @@
     <text class="gm-lbl-place" transform="translate(1110 330)" dy="0.35em" text-anchor="middle">Victoria Park</text>
   </g>
 
-  <text class="gm-lake-lbl" x="1360" y="750" text-anchor="middle">Lake <tspan class="gm-lake-lbl__em">Ontario.</tspan></text>
+  <text class="gm-lake-lbl" x="1360" y="750" text-anchor="middle">Lake Ontario</text>
 
   <g class="gm-marks">
     <g class="gm-mark" data-mark="hall" transform="translate(698 236)"><circle r="17"/><text dy="0.35em" text-anchor="middle">01</text></g>

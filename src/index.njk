@@ -7,8 +7,8 @@ preloadHero: true
   The homepage: the "Grand" design. Title and description fall back to site.json.
   Borrowed from hugeinc.com's design language: one grotesk at enormous display sizes, tracked tight, sentence
   case with full stops; warm cream against near-black, one hot accent; giant words with photos opening between
-  them on scroll, sticky stacking cards, big two-up CTA blocks and a sign-off footer. Rays keeps the bubble Services,
-  the Lookbook gallery and an italic serif for the feeling words.
+  them on scroll, sticky stacking cards, big two-up CTA blocks and a sign-off footer. Rays keeps the bubble Services
+  and the Lookbook gallery.
   Styles: assets/css/grand.css · Behaviour: assets/js/grand.js
   Every word here is in the HTML: the scripts only animate what is already on the page.
 -#}
@@ -31,7 +31,7 @@ preloadHero: true
       <h1 id="g-hero-title" class="g-display g-hero__title">
         <span class="g-line"><span>Hair &amp; beauty</span></span>
         <span class="g-line"><span>in the heart</span></span>
-        <span class="g-line"><span>of <em>{{ a.city }}.</em></span></span>
+        <span class="g-line"><span>of {{ a.city }}.</span></span>
       </h1>
       <div class="g-hero__meta">
         <p>A personal salon on Division Street for cuts, colour and styling, taken at your pace.</p>
@@ -63,7 +63,7 @@ preloadHero: true
   <div class="g-wrap">
     <header class="g-sechead g-sechead--split">
       <div>
-        <h2 id="g-studio-title" class="g-h1">One chair. <em>Start&nbsp;to&nbsp;finish.</em></h2>
+        <h2 id="g-studio-title" class="g-h1">One chair. Start&nbsp;to&nbsp;finish.</h2>
       </div>
       <p class="g-sechead__aside">{{ site.shortName }} is an intimate, unhurried salon. You're seen by name and never rushed, with one stylist from consultation to the final mirror check.</p>
     </header>
@@ -71,21 +71,21 @@ preloadHero: true
     <ol class="g-stack">
       <li class="g-card" style="--n:0">
         <div class="g-card__copy">
-          <h3 class="g-card__t">Consultation<br><em>first.</em></h3>
+          <h3 class="g-card__t">Consultation<br>first.</h3>
           <p class="g-card__p">Every visit begins with a proper conversation about your hair, your routine and how you want to feel walking out.</p>
         </div>
         <figure class="g-card__media"><img src="/assets/img/studio-stylist.jpg" width="1386" height="1500" loading="lazy" alt="A stylist curling a client's long blonde hair in front of the mirror" eleventy:ignore></figure>
       </li>
       <li class="g-card" style="--n:1">
         <div class="g-card__copy">
-          <h3 class="g-card__t">Considered<br><em>colour.</em></h3>
+          <h3 class="g-card__t">Considered<br>colour.</h3>
           <p class="g-card__p">Tones chosen for your skin, your style and the upkeep you actually want, from soft and lived-in to a confident change.</p>
         </div>
         <figure class="g-card__media"><img src="/assets/img/services/colour.jpg" width="933" height="1060" loading="lazy" alt="Woman with long, wavy lavender-tinted hair, looking down" style="object-position: 50% 30%" eleventy:ignore></figure>
       </li>
       <li class="g-card" style="--n:2">
         <div class="g-card__copy">
-          <h3 class="g-card__t">Care at<br><em>home.</em></h3>
+          <h3 class="g-card__t">Care at<br>home.</h3>
           <p class="g-card__p">Simple, honest advice so your hair looks just as good on day five as it did leaving the chair.</p>
         </div>
         <figure class="g-card__media"><img src="/assets/img/care-at-home.jpg" width="1400" height="1400" loading="lazy" alt="Shampoo, conditioner and argan oil bottles on a stack of books beside a vase of blossom" eleventy:ignore></figure>
@@ -99,22 +99,23 @@ preloadHero: true
   <p class="g-words__line" data-dir="1">
     <span>Cut</span>
     <span class="g-cap" data-k="0"><img src="/assets/img/bubbles/cut.jpg" width="640" height="960" alt="" loading="lazy" style="object-position: 50% 25%" eleventy:ignore></span>
-    <em>colour</em>
+    <span>colour</span>
     <span class="g-cap" data-k="1"><img src="/assets/img/bubbles/colour.jpg" width="640" height="727" alt="" loading="lazy" style="object-position: 50% 30%" eleventy:ignore></span>
   </p>
   <p class="g-words__line g-words__line--end" data-dir="-1">
     <span>styling</span>
     <span class="g-cap" data-k="2"><img src="/assets/img/bubbles/styling.jpg" width="640" height="962" alt="" loading="lazy" style="object-position: 50% 30%" eleventy:ignore></span>
-    <span>&amp;&nbsp;<em>care.</em></span>
+    <span>&amp;&nbsp;care.</span>
   </p>
 </section>
 
 {# ---------- Services: tabs + bubble cluster. Every panel is in the HTML and readable without JS;
-     grand.js turns them into tabs and draws the circles from menuBubbles.json ---------- #}
+     grand.js draws the circles from menuBubbles.json and, above phone size, turns the panels into tabs.
+     On phones there is nothing to choose: the circles come first, then all four services are listed ---------- #}
 <section class="services" id="services" data-ground="light" aria-labelledby="services-title">
   <div class="g-wrap">
     <header class="g-sechead">
-      <h2 id="services-title" class="g-h1">Services, <em>considered.</em></h2>
+      <h2 id="services-title" class="g-h1">Services, considered.</h2>
     </header>
 
     <div class="services__tabs" role="tablist" aria-label="Service categories">
@@ -122,16 +123,6 @@ preloadHero: true
       <button class="services__tab" role="tab" id="tab-{{ s.slug }}" data-id="{{ s.slug }}" aria-controls="panel-{{ s.slug }}" aria-selected="{{ 'true' if loop.first else 'false' }}" {% if not loop.first %}tabindex="-1"{% endif %}>{{ s.name }}</button>
       {%- endfor %}
     </div>
-    {#- on phones the four tabs don't fit on one line, so grand.js drives the same panels from this native dropdown -#}
-    <div class="services__picker">
-      <label class="sr-only" for="services-picker">Service category</label>
-      <select id="services-picker">
-        {%- for s in services %}
-        <option value="{{ s.slug }}">{{ s.name }}</option>
-        {%- endfor %}
-      </select>
-    </div>
-
     <div class="services__body">
       <div class="services__menu">
         <div class="services__panels">
@@ -149,7 +140,7 @@ preloadHero: true
               {%- endfor %}
             </ul>
             <div class="menu-panel__cta">
-              <a class="g-pill" href="#book"><span>Book {{ s.name | lower }}</span><i aria-hidden="true"></i></a>
+              <a class="g-pill" href="#book"><span>Book<span class="menu-panel__what"> {{ s.name | lower }}</span></span><i aria-hidden="true"></i></a>
               <a class="g-arrow-link" href="/services/{{ s.slug }}/">More about {{ s.name | lower }} <i aria-hidden="true"></i></a>
             </div>
           </div>
@@ -168,7 +159,7 @@ preloadHero: true
 <section class="g-gallery" id="gallery" data-ground="light" aria-labelledby="gallery-title">
   <header class="g-wrap g-sechead g-sechead--split">
     <div>
-      <h2 id="gallery-title" class="g-h1">Movement, shine, <em>confidence.</em></h2>
+      <h2 id="gallery-title" class="g-h1">Movement, shine, confidence.</h2>
     </div>
     <a class="g-arrow-link" href="{{ site.facebook }}" target="_blank" rel="noopener">More on Facebook <i class="is-ne" aria-hidden="true"></i></a>
   </header>
@@ -232,7 +223,7 @@ preloadHero: true
 
 {# ---------- Visit: painted map of downtown and the facts ---------- #}
 <section class="g-visit g-wrap" id="visit" data-ground="light" aria-labelledby="g-visit-title">
-  <h2 id="g-visit-title" class="g-h1">Find us on <em>Division Street.</em></h2>
+  <h2 id="g-visit-title" class="g-h1">Find us on Division Street.</h2>
 
   {#- Map: the painted view of downtown with its labels (partials/grand-map-art.svg). The legend's walking
       times come from _data/grandMap.json. -#}
@@ -269,7 +260,7 @@ preloadHero: true
 <section class="g-faq g-wrap" id="questions" data-ground="light" aria-labelledby="faq-heading">
   <header class="g-sechead g-sechead--split">
     <div>
-      <h2 id="faq-heading" class="g-h1">Good to <em>know.</em></h2>
+      <h2 id="faq-heading" class="g-h1">Good to know.</h2>
     </div>
   </header>
   <div class="g-faq__list">

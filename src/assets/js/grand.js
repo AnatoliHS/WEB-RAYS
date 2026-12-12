@@ -203,7 +203,7 @@ requestAnimationFrame(() => requestAnimationFrame(() => root.classList.add("g-bg
 
 // ---------- Reveal on scroll (siblings stagger) ----------
 (() => {
-  const els = document.querySelectorAll(".g-sechead, .services__tabs, .services__picker, .services__body, .g-facts > div, .g-cta, .g-promise .g-kicker, .g-foot__hello");
+  const els = document.querySelectorAll(".g-sechead, .services__tabs, .services__body, .g-facts > div, .g-cta, .g-promise .g-kicker, .g-foot__hello");
   els.forEach((el) => {
     el.classList.add("g-rise");
     const sibs = [...el.parentElement.children].filter((c) => c.matches(el.tagName));
@@ -245,6 +245,10 @@ const artFor = (id) => {
 // photo decoded before the first animation) and then only shown, hidden or
 // moved through CSS transforms; nothing is added to or removed from the page
 // while a transition is running.
+//
+// Phones have no tabs: every service is listed (grand.css, "Services on
+// phones") under one fixed cluster, the "all" layout. Only that cluster's
+// photos are loaded, unless the screen later becomes wide enough for tabs.
 (() => {
   const stage = document.querySelector("[data-bubbles]");
   const data = document.getElementById("services-bubbles");
@@ -256,9 +260,22 @@ const artFor = (id) => {
   const all = new Map(); // id -> element, for every circle in every layout
   let shown = new Set();
   let active = tabs[0].dataset.id;
+  const PHONE = window.matchMedia("(max-width: 640px)"); // the same width as in grand.css
+  const layoutId = () => (PHONE.matches ? "all" : active);
 
-  // The HTML shows every panel (readable without JS); from here on they behave as tabs
-  panels.forEach((p, n) => { p.hidden = n !== 0; });
+  // The HTML shows every panel (readable without JS). Phones keep it that way; wider screens treat them as tabs
+  const setPanels = () => panels.forEach((p, n) => {
+    p.hidden = !PHONE.matches && tabs[n].dataset.id !== active;
+    p.classList.remove("is-entering");
+    if (PHONE.matches) {
+      p.removeAttribute("role");
+      p.removeAttribute("aria-labelledby");
+    } else {
+      p.setAttribute("role", "tabpanel");
+      p.setAttribute("aria-labelledby", tabs[n].id);
+    }
+  });
+  setPanels();
   panels[0].parentElement.classList.add("is-ready");
 
   const make = (def) => {
@@ -291,17 +308,19 @@ const artFor = (id) => {
   // circles open roughly from the top of the cluster down, like a pour
   const byHeight = (defs) => [...defs].sort((a, b) => a.y - b.y);
 
-  Object.values(layouts).forEach((defs) => {
-    if (!Array.isArray(defs)) return;
-    defs.forEach((def) => {
+  // builds the circles this screen size can show; resolves once their photos are decoded
+  const build = () => {
+    const needed = PHONE.matches ? [layouts.all] : tabs.map((t) => layouts[t.dataset.id]);
+    needed.flat().forEach((def) => {
       if (all.has(def.id)) return;
       const el = make(def);
       place(el, def);
       stage.append(el);
       all.set(def.id, el);
     });
-  });
-  const ready = Promise.all([...stage.querySelectorAll("img")].map((img) => img.decode().catch(() => {})));
+    return Promise.all([...stage.querySelectorAll("img")].map((img) => img.decode().catch(() => {})));
+  };
+  const ready = build();
 
   // Works out the change and returns a function that starts it. Leaving and
   // gliding start straight away; the arrivals open when the returned function runs.
@@ -352,12 +371,10 @@ const artFor = (id) => {
     if (on && !reduce) { void p.offsetWidth; p.classList.add("is-entering"); }
   });
 
-  const picker = document.getElementById("services-picker");
   const select = (tab) => {
     const id = tab.dataset.id;
     if (id === active) return;
     active = id;
-    if (picker) picker.value = id;
     tabs.forEach((t) => {
       const on = t === tab;
       t.setAttribute("aria-selected", String(on));
@@ -379,13 +396,14 @@ const artFor = (id) => {
     });
   });
 
-  if (picker) {
-    picker.value = active;
-    picker.addEventListener("change", () => select(tabs.find((t) => t.dataset.id === picker.value)));
-  }
+  // turning a tablet or resizing the window can cross the phone width
+  PHONE.addEventListener("change", () => {
+    setPanels();
+    build().then(() => { if (introPlayed) requestAnimationFrame(render(layoutId())); });
+  });
 
   // first cluster pours in once its photos are decoded and the section is in view
-  const playIntro = render(active, { intro: true });
+  let introPlayed = false;
   const inView = new Promise((resolve) => {
     if (!("IntersectionObserver" in window) || reduce) return resolve();
     const io = new IntersectionObserver(([e]) => {
@@ -395,7 +413,10 @@ const artFor = (id) => {
     }, { threshold: 0.35 });
     io.observe(stage);
   });
-  Promise.all([ready, inView]).then(() => requestAnimationFrame(playIntro));
+  Promise.all([ready, inView]).then(() => {
+    introPlayed = true;
+    build().then(() => requestAnimationFrame(render(layoutId(), { intro: true })));
+  });
 })();
 
 // Lookbook gallery: choosing a thumbnail grows its photo out of that
