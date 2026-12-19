@@ -9,10 +9,10 @@ pagination:
 permalink: "/services/{{ service.slug }}/"
 eleventyComputed:
   # `| safe`: these are plain text that the templates escape once when they print them
-  title: "{{ service.name | safe }} in Cobourg"
+  title: "{{ service.seoTitle | safe }}"
   crumbTitle: "{{ service.name | safe }}"
   description: "{{ service.summary | safe }}"
-  ogImage: "{{ service.image.src }}"
+  ogImage: "{{ service.shareImage }}"
   ogImageAlt: "{{ service.image.alt | safe }}"
 ---
 {%- import "partials/macros.njk" as m %}

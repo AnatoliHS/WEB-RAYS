@@ -7,7 +7,10 @@ export default function (eleventyConfig) {
   // ---- Files copied as they are ------------------------------------------------------------------------
   // src/static/ lands at the site root (favicon, social image, _headers, _redirects ...)
   eleventyConfig.addPassthroughCopy({ "src/static": "/" });
-  eleventyConfig.addPassthroughCopy({ "src/assets": "/assets" });
+  // Named folders only: src/assets/COL and src/assets/BW hold the full-size originals, which must not be published
+  for (const dir of ["css", "js", "img", "video"]) {
+    eleventyConfig.addPassthroughCopy({ [`src/assets/${dir}`]: `/assets/${dir}` });
+  }
 
   // ---- Images: every <img> pointing at a local file gets resized, modern formats and width/height --------
   // Put source images in src/images/ and reference them as /images/name.jpg in templates.

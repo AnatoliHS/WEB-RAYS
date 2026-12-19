@@ -59,7 +59,7 @@ const setNav = () => {
   window.matchMedia("(min-width: 901px)").addEventListener("change", (e) => { if (e.matches) set(false); });
 })();
 
-// ---------- Reel: card → full bleed on scroll; clips play one after another ----------
+// ---------- Reel: card → full bleed on scroll; the clip loops while it is on screen ----------
 const reel = document.querySelector("[data-reel]");
 const paintReel = () => {
   if (!reel || reduce) return;
@@ -70,26 +70,10 @@ const paintReel = () => {
   reel.style.setProperty("--p", (1 - Math.pow(1 - p, 2)).toFixed(4));
 };
 (() => {
-  if (!reel) return;
-  const clips = [...reel.querySelectorAll("video")];
-  let i = 0;
-  let visible = false;
-  const playCurrent = () => { if (visible) clips[i].play().catch(() => {}); };
-  clips.forEach((v, n) => v.addEventListener("ended", () => {
-    const next = (n + 1) % clips.length;
-    clips[next].preload = "auto";
-    clips[next].currentTime = 0;
-    clips[next].classList.add("is-on");
-    v.classList.remove("is-on");
-    i = next;
-    playCurrent();
-  }));
-  // warm the next clip early so the hand-over is seamless
-  clips[0].addEventListener("timeupdate", () => { clips[1] && (clips[1].preload = "auto"); }, { once: true });
-  if (reduce) return; // poster only
+  const clip = reel && reel.querySelector("video");
+  if (!clip || reduce) return; // poster only
   new IntersectionObserver(([e]) => {
-    visible = e.isIntersecting;
-    visible ? playCurrent() : clips[i].pause();
+    e.isIntersecting ? clip.play().catch(() => {}) : clip.pause();
   }, { threshold: 0.15 }).observe(reel);
 })();
 

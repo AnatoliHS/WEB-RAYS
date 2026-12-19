@@ -152,6 +152,9 @@ for (const file of pages) {
 
   for (const [img] of body.matchAll(/<img\b[^>]*>/gi)) {
     if (!/\balt=/i.test(img)) err(url, `image without alt: ${img.slice(0, 90)}`);
+    else if (/\balt=(""|'')/i.test(img)) warn(url, `image with empty alt: ${img.slice(0, 90)}`);
+    const src = img.match(/\bsrc=["']([^"']+)/i)?.[1];
+    if (src?.startsWith("/") && !resolves(src)) err(url, `image file missing: ${src}`);
     if (!/\bwidth=/i.test(img) || !/\bheight=/i.test(img)) warn(url, `image without width/height (layout shift): ${img.slice(0, 90)}`);
   }
 

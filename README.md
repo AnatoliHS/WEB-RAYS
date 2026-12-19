@@ -9,9 +9,12 @@ Website for Rays Beauty Salon, 247 Division St, Cobourg, Ontario, built on the C
 | Nav, mobile sheet, sign-off footer | `src/_includes/partials/header.njk`, `footer.njk` |
 | Styles / behaviour | `src/assets/css/grand.css`, `src/assets/js/grand.js` |
 | Menu bubbles, lookbook, map walking times | `src/_data/menuBubbles.json`, `lookbook.json`, `grandMap.json` |
+| Photos: which original goes where, and how it is cropped | `scripts/photos.mjs` (`npm run photos`) |
 | Painted map with its labels | `src/_includes/partials/grand-map-art.svg` |
 
-Still to fill in `src/_data/site.json`: `url` (the live domain), `telephone`, `booking.url` (Vagaro) and `business.openingHours`. Empty values are left out of the structured data, and the page shows "Phone number coming soon" / "By appointment" until they're set. The map and menu-art generators (`tools/`) and the full-resolution source photos stay in the WEB-RAYS-SALON repo.
+Still to fill in `src/_data/site.json`: `url` (the live domain), `telephone`, `booking.url` (Vagaro) and `business.openingHours`. Empty values are left out of the structured data, and the page shows "Phone number coming soon" / "By appointment" until they're set. The map and menu-art generators (`tools/`) stay in the WEB-RAYS-SALON repo.
+
+The originals sit in `src/assets/COL` and `src/assets/BW` (photographer) and loose in `src/assets` (phone photos). They are over 600 MB, so git ignores them and the build doesn't publish them: keep a backup. The site uses the crops in `src/assets/img/`, which are in git.
 
 ---
 

@@ -6,3 +6,9 @@ dist/
 .dev.vars
 Thumbs.db
 desktop.ini
+
+# Full-size photo originals (about 450 MB); the site uses the crops in src/assets/img/
+src/assets/BW/
+src/assets/COL/
+# Loose files in src/assets/ are originals too (phone photos and clips)
+src/assets/*.*
