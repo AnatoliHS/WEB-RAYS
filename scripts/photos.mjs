@@ -15,8 +15,8 @@ const thumb = (name) => name.replace(/\.webp$/, "-thumb.webp");
 
 const PHOTOS = [
   // Hero: darkened so the white headline reads over the pale walls
-  ["hero-stylist.webp", "BW/AMP0097", 1.3, 2000, 0.58, 0.5, 1, { darken: 0.58 }],
-  ["hero-stylist-1000.webp", "BW/AMP0097", 1.3, 1000, 0.58, 0.5, 1, { darken: 0.58 }],
+  ["hero-stylist.webp", "BW/AMP0099", 1.3, 2000, 0.4, 0.5, 1, { darken: 0.58 }],
+  ["hero-stylist-1000.webp", "BW/AMP0099", 1.3, 1000, 0.4, 0.5, 1, { darken: 0.58 }],
   // Homepage sections
   ["salon-stylist.webp", "COL/AMP0065-Portrait", 4 / 3, 1400, 0.6, 0.45, 1.25],
   ["salon-interior.webp", "COL/AMP0008", 4 / 3, 1000, 0.5, 0.5, 1],

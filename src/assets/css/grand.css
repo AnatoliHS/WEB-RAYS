@@ -269,7 +269,7 @@ body.sheet-open .g-nav { color: var(--paper); background: transparent; backdrop-
    wide and the fade long and eased, so there is no visible start or end;
    a second, softer fade at the foot sits under "See our services". */
 .g-hero__media {
-  position: absolute; z-index: -1; top: 0; right: 0; bottom: 0; width: 62%;
+  position: absolute; z-index: -1; top: 0; right: 0; bottom: 0; width: 54%;
   overflow: hidden;
   -webkit-mask-image:
     linear-gradient(90deg, transparent 0%, rgba(0, 0, 0, 0.03) 8%, rgba(0, 0, 0, 0.12) 16%, rgba(0, 0, 0, 0.28) 24%, rgba(0, 0, 0, 0.48) 32%, rgba(0, 0, 0, 0.68) 40%, rgba(0, 0, 0, 0.84) 48%, rgba(0, 0, 0, 0.95) 56%, #000 64%),
@@ -280,7 +280,9 @@ body.sheet-open .g-nav { color: var(--paper); background: transparent; backdrop-
     linear-gradient(0deg, rgba(0, 0, 0, 0.45) 0%, rgba(0, 0, 0, 0.8) 18%, #000 36%);
   mask-composite: intersect;
 }
-.g-hero__media img { width: 100%; height: 100%; object-fit: cover; object-position: 60% 30%; }
+.g-hero__media img { width: 100%; height: 100%; object-fit: cover; object-position: 0% 30%; }
+/* very wide screens centre the copy, so the photo moves over to keep the headline off the stylist's face */
+@media (min-width: 2000px) and (orientation: landscape) { .g-hero__media { width: 44%; } }
 
 .g-hero__copy {
   --hero-chrome: calc(var(--nav-h) + 13.5rem + 12vh);
@@ -323,7 +325,7 @@ body.sheet-open .g-nav { color: var(--paper); background: transparent; backdrop-
     -webkit-mask-image: linear-gradient(0deg, transparent 0%, rgba(0, 0, 0, 0.08) 24%, rgba(0, 0, 0, 0.25) 38%, rgba(0, 0, 0, 0.55) 50%, rgba(0, 0, 0, 0.82) 62%, #000 74%);
     mask-image: linear-gradient(0deg, transparent 0%, rgba(0, 0, 0, 0.08) 24%, rgba(0, 0, 0, 0.25) 38%, rgba(0, 0, 0, 0.55) 50%, rgba(0, 0, 0, 0.82) 62%, #000 74%);
   }
-  .g-hero__media img { object-position: 66% 20%; }
+  .g-hero__media img { object-position: 37% 20%; }
 }
 
 /* Reel: a card that opens to full bleed as you scroll (grand.js sets --p 0→1) */
