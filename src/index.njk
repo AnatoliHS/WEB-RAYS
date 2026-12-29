@@ -15,7 +15,7 @@ preloadHero: true
 {%- import "partials/macros.njk" as m %}
 {%- set a = site.business.address %}
 
-{# ---------- Hero: black stage and portrait with the display type across it, then the studio reel grows to full bleed ---------- #}
+{# ---------- Hero: black stage and portrait with the display type across it; it lifts away on scroll and the studio reel is already full screen behind it ---------- #}
 <section class="g-hero" id="top" aria-labelledby="g-hero-title">
   <div class="g-hero__stage" data-hero data-ground="dark">
     <figure class="g-hero__media">
@@ -43,7 +43,6 @@ preloadHero: true
   <div class="g-reel" data-reel data-ground="light">
     <div class="g-reel__frame">
       <video class="g-reel__clip" src="/assets/video/salon.mp4" poster="/assets/video/salon-poster.jpg" width="1920" height="1080" preload="metadata" muted loop playsinline aria-hidden="true"></video>
-      <p class="g-reel__tag" aria-hidden="true"><span>Inside the studio</span><span>{{ a.street }}</span></p>
     </div>
   </div>
 </section>

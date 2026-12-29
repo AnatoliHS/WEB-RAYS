@@ -52,6 +52,18 @@ const PHOTOS = [
   ["bubbles/salon.webp", "COL/AMP0192", ...BUBBLE, 0.45, 0.5, 1],
   ["bubbles/glossy-bob.webp", "IMG_0628.jpeg", ...BUBBLE, 0.48, 0.5, 1.25],
   ["bubbles/station.webp", "COL/AMP0112", ...BUBBLE, 0.4, 0.4, 1.2],
+  // ... and the small ones: tools, chair details, the print on the cape, and hair filling the circle like a colour chart
+  ["bubbles/cape-print.webp", "COL/AMP0108", ...BUBBLE, 0.6, 0.51, 2.5],
+  ["bubbles/red-comb.webp", "COL/AMP0116", ...BUBBLE, 0.86, 0.86, 2.9],
+  ["bubbles/clipper.webp", "COL/AMP0124", ...BUBBLE, 0.35, 0.42, 2.1],
+  ["bubbles/red-brush.webp", "COL/AMP0124", ...BUBBLE, 0.88, 0.35, 2.5],
+  ["bubbles/copper-footrest.webp", "COL/AMP0178", ...BUBBLE, 0.43, 0.42, 2.8],
+  ["bubbles/copper-armrest.webp", "COL/AMP0221", ...BUBBLE, 0.5, 0.4, 1.9],
+  ["bubbles/colour-boxes.webp", "COL/AMP0239", ...BUBBLE, 0.44, 0.68, 2.6],
+  ["bubbles/hair-honey.webp", "IMG_0673.jpeg", ...BUBBLE, 0.47, 0.42, 3.7],
+  ["bubbles/hair-dark.webp", "COL/AMP0141", ...BUBBLE, 0.46, 0.62, 3],
+  ["bubbles/hair-caramel.webp", "IMG_0616.jpeg", ...BUBBLE, 0.45, 0.42, 3],
+  ["bubbles/hair-silver.webp", "IMG_0638.jpeg", ...BUBBLE, 0.46, 0.55, 3.2],
   // Lookbook: a landscape and an upright photo for each slide, plus thumbnails. No front-on client faces; side and back views are fine
   ...[
     ["silver-pastel", "IMG_0638.jpeg", "l", 0.5, 0.42],
