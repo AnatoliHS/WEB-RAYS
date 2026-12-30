@@ -85,7 +85,7 @@ const PHOTOS = [
   ["share/colour.jpg", "IMG_0616.jpeg", 1200 / 630, 1200, 0.5, 0.385, 1],
   ["share/styling.jpg", "COL/AMP0141", 1200 / 630, 1200, 0.5, 0.45, 1],
   ["share/treatments.jpg", "COL/AMP0238", 1200 / 630, 1200, 0.5, 0.55, 1],
-  ["../../static/og.jpg", "COL/AMP0056", 1200 / 630, 1200, 0.5, 0.42, 1],
+  ["../../static/og.jpg", "COL/AMP0099", 1200 / 630, 1200, 0.53, 0.385, 1.064],
 ];
 
 const clamp = (n, max) => Math.round(Math.min(Math.max(n, 0), max));
