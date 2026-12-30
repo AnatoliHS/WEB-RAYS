@@ -22,6 +22,7 @@
   --teal: #0f4c55; /* deep teal from the shopfront sign panels, as on the homepage */
   --teal-deep: #0b3a41;
   --teal-light: #9fc3c8; /* text and details on teal */
+  --wall: #e6d3b8; /* the salon wall in the photos: the Studio section's ground */
   --sage: #cddbd4; /* pale green-teal, for parks */
   --line: rgba(14, 13, 12, 0.14);
   --line-light: rgba(245, 240, 232, 0.16);
@@ -42,7 +43,6 @@
   --wrap: 1760px;
   --gutter: clamp(1.25rem, 3.2vw, 3.5rem);
   --section: clamp(6rem, 14vw, 13rem);
-  --radius: clamp(14px, 1.6vw, 28px);
   --nav-h: 76px;
 
   --ease: cubic-bezier(0.23, 1, 0.32, 1); /* Huge --ease-ui-out */
@@ -54,7 +54,7 @@ html { scroll-behavior: smooth; scroll-padding-top: 1rem; }
 /* ---------- One ground for the whole page (as in the AMP site) ----------
    Once grand.js has read the page (html.g-bg), the sections drop their own
    backgrounds and the whole page takes the ground of the section crossing the
-   middle of the screen (html.g-dark, or light without it), fading to it, text
+   middle of the screen (html.g-dark, html.g-wall, or light without them), fading to it, text
    included. So there is never a hard edge between a dark and a light section:
    the page dims or lights up as one. The colour tokens are registered so they
    fade rather than snap. The hero keeps its own black (it holds the photo). */
@@ -63,15 +63,16 @@ html { scroll-behavior: smooth; scroll-padding-top: 1rem; }
 @property --text-2 { syntax: '<color>'; inherits: true; initial-value: #6d6761; }
 @property --em { syntax: '<color>'; inherits: true; initial-value: #c8492b; }
 html { --page: var(--cream); --text: var(--ink); --text-2: var(--mute); --em: var(--accent); }
+html.g-wall { --page: var(--wall); --text-2: #5c5346; }
 html.g-dark { --page: var(--ink); --text: var(--paper); --text-2: var(--mute-light); --em: var(--accent-soft); }
 /* hairlines follow the ground too (the map's legend is its own paper card, so it keeps ink lines) */
 html.g-dark { --line: rgba(251, 249, 245, 0.16); }
 .g-map__legend { --line: rgba(14, 13, 12, 0.14); }
 /* switched on a frame after the first paint, so the page never fades in on load */
 html.g-bg-anim { transition: --page 0.8s var(--ease), --text 0.8s var(--ease), --text-2 0.8s var(--ease), --em 0.8s var(--ease); }
-html.g-bg :is(.g-studio, .services, .g-words, .g-foot) { background: transparent; }
+html.g-bg :is(.g-studio, .services, .g-behind, .g-foot) { background: transparent; }
 html.g-bg :is(.g-studio, .g-foot) { color: var(--text); }
-html.g-bg :is(.g-studio .g-sechead__aside, .g-foot__cols a, .g-foot__base) { color: var(--text-2); }
+html.g-bg :is(.g-foot__cols a, .g-foot__base) { color: var(--text-2); }
 html.g-bg .g-foot__cols a:hover { color: var(--text); }
 html.g-bg .g-foot__base { border-top-color: color-mix(in srgb, var(--text) 16%, transparent); }
 @media (prefers-reduced-motion: reduce) { html.g-bg-anim { transition-duration: 0.01s; } }
@@ -186,7 +187,7 @@ button { font: inherit; color: inherit; }
 /* with one page ground, the bar takes it too: cream with ink on light, black with cream on dark */
 html.g-bg .g-nav.is-scrolled { background: color-mix(in srgb, var(--page) 90%, transparent); color: var(--text); }
 html.g-bg .g-nav.is-scrolled .g-nav__links a:hover { background: color-mix(in srgb, var(--text) 8%, transparent); }
-/* while it sits over the black hero: light text, no bar */
+/* at the very top of the hero: light text, no bar */
 .g-nav.is-on-dark:not(.is-scrolled) { color: var(--paper); }
 .g-nav.is-on-dark:not(.is-scrolled) .g-nav__links a:hover { background: rgba(251, 249, 245, 0.12); }
 .g-brand { font-size: 1.75rem; font-weight: 600; letter-spacing: -0.06em; line-height: 1; }
@@ -230,7 +231,7 @@ html.g-bg .g-nav.is-scrolled .g-nav__links a:hover { background: color-mix(in sr
 /* studio photo under the links: shrinks (cropping) on short screens rather than pushing the address off */
 .g-sheet__media {
   flex: 0 1 auto; min-height: 0; margin-top: 2rem;
-  border-radius: calc(var(--radius) * 0.7); overflow: hidden;
+  overflow: hidden;
   opacity: 0; transform: translateY(1.5rem);
   transition: opacity 0.5s ease, transform 0.8s var(--ease-osmo);
 }
@@ -248,49 +249,61 @@ body.sheet-open .g-nav { color: var(--paper); background: transparent; backdrop-
 
 /* ---------- Hero ---------- */
 
-/* The homepage's hero stage (near-black, the black-and-white portrait on the
-   right half fading into the dark) with the Grand type set across it: the
-   headline runs over onto the photo. Exactly one screen; the copy (
-   headline, intro line and "See our services") always fits in it. The headline is
-   capped by height as well as width: --hero-chrome is everything on screen
-   except the three headline lines, and 2.85em is those three lines at
-   line-height 0.88 plus the masks' room for descenders. */
-.g-hero__stage {
-  position: relative; isolation: isolate; z-index: 2; /* above the reel, which waits behind it */
-  height: 100vh; height: 100svh; min-height: 540px;
-  display: flex; align-items: flex-end;
+/* The stylist beside a mirror, with the salon video playing in the glass. The stage is pinned to the screen while
+   you scroll through the section; grand.js moves the photo until its glass is the whole screen. Layers, back to
+   front: the video, the photo (.g-hero__scene, see-through at the glass), the words, a soft shadow along the top so the clear menu reads.
+   --sw and --sh are the photo's size and --sx its left edge. In fractions of its width, the stylist's face starts
+   at 0.26 and the glass at 0.52. */
+.g-hero {
+  --stage: max(100svh, 540px);
+  --hero-chrome: calc(var(--nav-h) + 13.5rem + 12vh); /* everything on screen except the three headline lines */
+  --hero-fs: min(var(--fs-display), calc((var(--stage) - var(--hero-chrome)) / 2.85));
+  --col: calc(max(0px, (100vw - var(--wrap)) / 2) + var(--gutter)); /* where the words start */
+  --sh: calc(var(--stage) * 0.86);
+  --sw: calc(var(--sh) * 1.41);
+  /* as far left as shows most of the glass, but with the face clear of the first line, which is 5.17em long */
+  --sx: max(100vw - var(--sw) * 0.92, var(--col) + var(--hero-fs) * 5.17 - var(--sw) * 0.252);
   background: var(--ink); color: var(--paper);
-  overflow: hidden;
 }
-/* The photo melts into the black through a mask on its frame, not a dark
-   overlay on top: nothing is painted over the image, so there is no edge to
-   show (an overlay left a hairline at the photo's edge while the photo's
-   entrance animation ran) and the fade is the real background. The frame is
-   wide and the fade long and eased, so there is no visible start or end;
-   a second, softer fade at the foot sits under "See our services". */
-.g-hero__media {
-  position: absolute; z-index: -1; top: 0; right: 0; bottom: 0; width: 54%;
-  overflow: hidden;
-  -webkit-mask-image:
-    linear-gradient(90deg, transparent 0%, rgba(0, 0, 0, 0.03) 8%, rgba(0, 0, 0, 0.12) 16%, rgba(0, 0, 0, 0.28) 24%, rgba(0, 0, 0, 0.48) 32%, rgba(0, 0, 0, 0.68) 40%, rgba(0, 0, 0, 0.84) 48%, rgba(0, 0, 0, 0.95) 56%, #000 64%),
-    linear-gradient(0deg, rgba(0, 0, 0, 0.45) 0%, rgba(0, 0, 0, 0.8) 18%, #000 36%);
-  -webkit-mask-composite: source-in;
-  mask-image:
-    linear-gradient(90deg, transparent 0%, rgba(0, 0, 0, 0.03) 8%, rgba(0, 0, 0, 0.12) 16%, rgba(0, 0, 0, 0.28) 24%, rgba(0, 0, 0, 0.48) 32%, rgba(0, 0, 0, 0.68) 40%, rgba(0, 0, 0, 0.84) 48%, rgba(0, 0, 0, 0.95) 56%, #000 64%),
-    linear-gradient(0deg, rgba(0, 0, 0, 0.45) 0%, rgba(0, 0, 0, 0.8) 18%, #000 36%);
-  mask-composite: intersect;
+.js .g-hero { height: calc(var(--stage) + 160svh); }
+.g-hero__stage {
+  position: sticky; top: 0; isolation: isolate;
+  height: var(--stage);
+  display: flex; align-items: flex-end;
+  background: var(--ink); overflow: hidden;
 }
-.g-hero__media img { width: 100%; height: 100%; object-fit: cover; object-position: 0% 30%; }
-/* very wide screens centre the copy, so the photo moves over to keep the headline off the stylist's face */
-@media (min-width: 2000px) and (orientation: landscape) { .g-hero__media { width: 44%; } }
+.g-hero__stage::after { /* gone once the menu has its solid bar (grand.js) */
+  content: ""; position: absolute; inset: 0 0 auto; height: calc(var(--nav-h) * 2.2); pointer-events: none; opacity: var(--top-shade, 1);
+  background: linear-gradient(rgba(14, 13, 12, 0.74), rgba(14, 13, 12, 0.6) 28%, rgba(14, 13, 12, 0.32) 56%, rgba(14, 13, 12, 0.1) 80%, transparent);
+}
+.g-hero__video { position: absolute; left: 0; top: 0; width: 100%; height: 100%; max-width: none; object-fit: cover; }
 
-.g-hero__copy {
-  --hero-chrome: calc(var(--nav-h) + 13.5rem + 12vh);
-  padding-top: calc(var(--nav-h) + clamp(1.5rem, 6vh, 5rem));
-  padding-bottom: clamp(1.25rem, 4vh, 3rem);
+.g-hero__scene { position: absolute; left: var(--sx); top: 0; width: var(--sw); height: var(--sh); transform-origin: 0 0; will-change: transform; }
+.g-hero__scene img {
+  position: absolute; inset: 0; width: 100%; height: 100%; max-width: none;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 7%); mask-image: linear-gradient(90deg, transparent, #000 7%);
 }
-.g-hero__title { font-size: min(var(--fs-display), calc((100svh - var(--hero-chrome)) / 2.85)); }
-.g-hero__title { display: flex; flex-direction: column; margin-left: -0.05em; }
+/* the photo's own wall, carried on to the left in the colours of its edge ... */
+.g-hero__scene::before {
+  content: ""; position: absolute; top: 0; right: calc(100% - var(--sw) * 0.07); width: 100vw; height: 100%;
+  background: linear-gradient(#a09d9a, #a09c9a 45%, #a09b9a 60%, #9f9a98 80%, #928881 92%);
+}
+/* ... and the shadow that falls across it towards the headline, gone before it reaches the face */
+.g-hero__scene::after {
+  --from: calc(100vw - var(--sx) * 0.34); --k: calc((100% - var(--from)) / 10);
+  content: ""; position: absolute; top: 0; bottom: 0; left: -100vw; width: calc(100vw + var(--sw) * 0.22);
+  background: linear-gradient(90deg, var(--ink) var(--from), rgba(14, 13, 12, 0.97) calc(var(--from) + var(--k) * 1), rgba(14, 13, 12, 0.9) calc(var(--from) + var(--k) * 2), rgba(14, 13, 12, 0.79) calc(var(--from) + var(--k) * 3), rgba(14, 13, 12, 0.65) calc(var(--from) + var(--k) * 4), rgba(14, 13, 12, 0.5) calc(var(--from) + var(--k) * 5), rgba(14, 13, 12, 0.35) calc(var(--from) + var(--k) * 6), rgba(14, 13, 12, 0.21) calc(var(--from) + var(--k) * 7), rgba(14, 13, 12, 0.1) calc(var(--from) + var(--k) * 8), rgba(14, 13, 12, 0.03) calc(var(--from) + var(--k) * 9), transparent);
+}
+/* the foot of the photo fades to black, and the black goes on below it */
+.g-hero__foot {
+  --k: calc(var(--sh) * 0.034);
+  position: absolute; left: -100vw; right: -100vw; top: 66%; height: calc(34% + 60vh);
+  background: linear-gradient(transparent, rgba(14, 13, 12, 0.08) calc(var(--k) * 2), rgba(14, 13, 12, 0.28) calc(var(--k) * 4), rgba(14, 13, 12, 0.58) calc(var(--k) * 6.2), rgba(14, 13, 12, 0.86) calc(var(--k) * 8.2), var(--ink) calc(var(--k) * 9.8));
+}
+
+.g-hero__copy { position: relative; padding-bottom: clamp(1.25rem, 4vh, 3rem); }
+.g-hero__title { font-size: var(--hero-fs); }
+.g-hero__title { display: flex; flex-direction: column; margin-left: -0.05em; white-space: nowrap; }
 /* each line rises out of its own mask */
 .g-line { display: block; overflow: hidden; padding-bottom: 0.2em; margin-bottom: -0.2em; }
 .g-line > span { display: block; }
@@ -299,50 +312,36 @@ body.sheet-open .g-nav { color: var(--paper); background: transparent; backdrop-
 .js .is-loaded .g-line:nth-child(2) > span { transition-delay: 0.09s; }
 .js .is-loaded .g-line:nth-child(3) > span { transition-delay: 0.18s; }
 
-.g-hero__meta {
-  display: flex; justify-content: space-between; align-items: flex-end; gap: 2rem 4rem; flex-wrap: wrap;
-  margin-top: clamp(1.75rem, 5vh, 4.5rem);
-}
+.g-hero__meta { margin-top: clamp(1.75rem, 5vh, 4.5rem); }
 .g-hero__meta p { font-size: var(--fs-lead); line-height: 1.35; letter-spacing: -0.025em; max-width: 30ch; }
 .js .g-hero__meta { opacity: 0; transform: translateY(16px); }
 .js .is-loaded .g-hero__meta { opacity: 1; transform: none; transition: opacity 0.9s ease 0.5s, transform 1.1s var(--ease-osmo) 0.5s; }
 
-/* the homepage's entrance for the photo: it comes up out of the dark, like studio lights warming */
-@media (prefers-reduced-motion: no-preference) {
-  .g-hero__media img { animation: g-lights-up 3.6s cubic-bezier(0.16, 1, 0.3, 1) both; }
-}
-@keyframes g-lights-up {
-  from { opacity: 0; filter: brightness(0.35); transform: scale(1.08); }
-  35% { opacity: 1; }
-  to { opacity: 1; filter: brightness(1); transform: none; }
+/* Tablets on their side are squarer than a laptop: same layout, with the headline held back so the mirror still shows */
+@media (max-aspect-ratio: 3/2) {
+  .g-hero { --hero-fs: min(10.6vw, var(--fs-display), calc((var(--stage) - var(--hero-chrome)) / 2.85)); }
 }
 
-/* phones and portrait tablets: the photo fills the screen, the copy sits over its lower half */
-@media (orientation: portrait), (max-width: 900px) {
-  /* full width, so only the foot fades: long and eased, deep enough under the copy */
-  .g-hero__media {
-    width: 100%;
-    -webkit-mask-image: linear-gradient(0deg, transparent 0%, rgba(0, 0, 0, 0.08) 24%, rgba(0, 0, 0, 0.25) 38%, rgba(0, 0, 0, 0.55) 50%, rgba(0, 0, 0, 0.82) 62%, #000 74%);
-    mask-image: linear-gradient(0deg, transparent 0%, rgba(0, 0, 0, 0.08) 24%, rgba(0, 0, 0, 0.25) 38%, rgba(0, 0, 0, 0.55) 50%, rgba(0, 0, 0, 0.82) 62%, #000 74%);
+/* Phones and upright tablets: the photo on top, the words on black below it. The stage is as tall as the screen
+   with the browser's bars tucked away, so the video fills it then too; the words are placed by the shorter one. */
+@media (max-aspect-ratio: 6/5) {
+  .g-hero {
+    --photo: min(60svh, 100svh - 19rem); /* always leaves room for the words */ --hero-fs: min(13.6vw, 8.6svh);
+    --sh: var(--photo); --sx: max(var(--glass, 50vw) - var(--sw) * 0.523, 100vw - var(--sw)); /* --glass: where the mirror starts */
   }
-  .g-hero__media img { object-position: 37% 20%; }
+  @media (max-width: 700px) { .g-hero { --glass: 63vw; } }
+  .js .g-hero { height: calc(100lvh + 160svh); }
+  .g-hero__stage { height: 100svh; }
+  .js .g-hero__stage { height: 100lvh; }
+  .g-hero__scene::after, .g-hero__foot { display: none; }
+  .g-hero__copy { position: absolute; top: var(--photo); bottom: 0; padding-top: 1.25rem; background: var(--ink); }
 }
-
-/* Reel: full screen and pinned behind the hero, which slides up off it as you scroll. CSS only.
-   Its height is the hero's own scroll, a short hold, then the screen it takes to leave. */
-.g-reel {
-  --stage: max(100svh, 540px); /* the hero's height */
-  position: relative; z-index: 1;
-  margin-top: calc(-1 * var(--stage)); height: calc(2 * var(--stage) + 25svh);
-}
-.g-reel__frame { position: sticky; top: 0; height: 100svh; overflow: hidden; background: var(--ink); }
-.g-reel__clip { width: 100%; height: 100%; object-fit: cover; }
 
 /* ---------- Intro statement ---------- */
 
 .g-intro { padding-block: var(--section); display: grid; gap: 2rem; }
 .g-intro .g-statement { max-width: 24ch; }
-.g-intro__media { border-radius: var(--radius); overflow: hidden; aspect-ratio: 4 / 3; }
+.g-intro__media { overflow: hidden; aspect-ratio: 4 / 3; }
 .g-intro__media img { width: 100%; height: 100%; object-fit: cover; }
 @media (min-width: 901px) {
   .g-intro { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); align-items: center; gap: clamp(2.5rem, 5vw, 6rem); }
@@ -352,50 +351,56 @@ body.sheet-open .g-nav { color: var(--paper); background: transparent; backdrop-
 [data-words] .w.on { opacity: 1; }
 
 
-/* ---------- Words & pictures ----------
-   Two lines of giant type; rounded photo capsules sit between the words at
-   zero width and open as the section scrolls through (grand.js sets --o 0→1
-   per capsule and --x per line). The photo inside is always full size, so a
-   capsule reveals it rather than squashing it. Nothing moves without scroll. */
+/* ---------- Behind the clippers ----------
+   "Cut colour styling & care." slides out from behind a cut-out of the clippers as you scroll: grand.js takes
+   --p from 0 to 1, and without it the words are simply in place. Each word sits in a layer that is cut off
+   along the middle of the clippers (--mid), so it can only ever appear from behind them.
+   Everything is in vw so the words keep clear of the clippers at any width.
+   Per word: --y its top, --e its edge next to the clippers, --s where the cut-off is at that height. */
 
-.g-words {
-  --fs: clamp(3rem, 10.4vw, 13rem);
-  /* room after the teal studio above; little below, so it leads straight into services */
+.g-behind {
+  --p: 1;
+  --h: 40vw; --w: calc(var(--h) * 0.839); --left: 33vw;
+  --mid: calc(var(--left) + var(--w) * 0.853) -20%, calc(var(--left) + var(--w) * 0.853) 2%,
+    calc(var(--left) + var(--w) * 0.792) 9.5%, calc(var(--left) + var(--w) * 0.576) 28.5%,
+    calc(var(--left) + var(--w) * 0.424) 50.4%, calc(var(--left) + var(--w) * 0.259) 71.9%,
+    calc(var(--left) + var(--w) * 0.16) 93%, calc(var(--left) + var(--w) * 0.16) 130%;
   padding-block: clamp(5rem, 10vw, 10rem) clamp(2rem, 4vw, 4rem);
-  overflow: hidden;
-  background: var(--cream); /* every light section shares the page's cream (as the Lookbook) */
-  font-size: var(--fs); font-weight: 500; letter-spacing: -0.055em; line-height: 1;
+  overflow: clip;
+  background: var(--cream);
+  font-size: 10.4vw; font-weight: 500; letter-spacing: -0.055em; line-height: 1;
 }
-.g-words__line {
-  --x: 0;
-  display: flex; align-items: center; gap: 0;
-  padding-inline: var(--gutter);
+.g-behind__stage { position: relative; height: var(--h); }
+.g-behind img {
+  position: absolute; top: 0; left: var(--left);
+  width: var(--w); height: 100%; max-width: none;
+  filter: drop-shadow(0.5vw 1vw 1.1vw rgba(46, 32, 16, 0.28));
+}
+.g-behind p > span { position: absolute; inset: 0; clip-path: polygon(-10vw -20%, var(--mid), -10vw 130%); }
+.g-behind p > span > span {
+  position: absolute; top: var(--y); right: calc(100% - var(--e));
   white-space: nowrap;
-  transform: translateX(calc(var(--x) * 1vw));
-  will-change: transform;
+  transform: translateX(calc((1 - var(--p)) * (100% + var(--s) - var(--e))));
 }
-.g-words__line--end { justify-content: flex-end; margin-top: 0.06em; }
-.g-words__line > span:not(.g-cap) { padding-inline: 0.1em; }
-
-.g-cap {
-  --o: 0;
-  position: relative; flex: none;
-  width: calc(var(--o) * 1.75em); height: 0.8em;
-  margin-inline: calc(var(--o) * 0.1em);
-  border-radius: 99em; overflow: hidden;
-  background: var(--stone);
+.g-behind p > span:nth-child(1) { --e: 40.8vw; --y: 18%; --s: 57vw; }
+.g-behind p > span:nth-child(2) { --e: 66.8vw; --y: 18%; --s: 47vw; }
+.g-behind p > span:nth-child(3) { --e: 33.2vw; --y: 54%; --s: 48vw; }
+.g-behind p > span:nth-child(4) { --e: 53.3vw; --y: 54%; --s: 38vw; }
+/* above phone size, "colour" and "& care." come out on the right */
+@media (min-width: 801px) {
+  .g-behind p > span:nth-child(even) { clip-path: polygon(110vw -20%, var(--mid), 110vw 130%); }
+  .g-behind p > span:nth-child(even) > span {
+    right: auto; left: var(--e);
+    transform: translateX(calc((1 - var(--p)) * (-100% + var(--s) - var(--e))));
+  }
 }
-.g-cap img {
-  position: absolute; left: 50%; top: 0;
-  width: 1.75em; height: 100%; max-width: none;
-  object-fit: cover;
-  transform: translateX(-50%) scale(calc(1.35 - var(--o) * 0.35));
-}
-
-@media (max-width: 700px) {
-  .g-words { --fs: 12.4vw; }
-  .g-cap { width: calc(var(--o) * 1.3em); }
-  .g-cap img { width: 1.3em; }
+/* on phones all four step down the left side */
+@media (max-width: 800px) {
+  .g-behind { --h: 88vw; --left: 45vw; font-size: 13.6vw; }
+  .g-behind p > span:nth-child(1) { --e: 73vw; --y: 9%; --s: 105vw; }
+  .g-behind p > span:nth-child(2) { --e: 62vw; --y: 26%; --s: 91vw; }
+  .g-behind p > span:nth-child(3) { --e: 53.5vw; --y: 43%; --s: 81vw; }
+  .g-behind p > span:nth-child(4) { --e: 48vw; --y: 60%; --s: 72vw; }
 }
 
 /* ---------- Section heads ---------- */
@@ -463,37 +468,39 @@ body.sheet-open .g-nav { color: var(--paper); background: transparent; backdrop-
   .services__tabs { gap: 0 1.25rem; }
 }
 
-/* ---------- Studio: sticky stacking cards ---------- */
+/* ---------- Studio ----------
+   Three photos with no frames: their edges fade out, so the salon wall in them runs
+   into the page (--wall) and the hands reach in from the sides. Sizes are in vw so the
+   words keep their place beside each hand at any width. */
 
-.g-studio { padding-block: var(--section); background: var(--ink); color: var(--paper); }
-.g-studio .g-sechead__aside { color: var(--mute-light); }
-.g-stack { display: grid; gap: 2.5rem; }
-.g-card {
-  --cover: 0;
-  /* pins below the fixed nav, each card 1.5rem lower than the one before */
-  position: sticky; top: calc(var(--nav-h) + 1rem + var(--n) * 1.5rem);
-  display: grid; grid-template-columns: 1fr 1fr; gap: clamp(1.5rem, 4vw, 4rem);
-  /* fixed height for every card: the photo fills it, it never sets it */
-  /* fits under the nav with the last card's offset (3 × 1.5rem) and a gap below */
-  height: min(calc(100svh - var(--nav-h) - 5.5rem), 760px);
-  padding: clamp(1.25rem, 2.5vw, 2.25rem);
-  border-radius: var(--radius); background: var(--cream); color: var(--ink);
-  transform-origin: 50% 0;
-  transform: scale(calc(1 - var(--cover) * 0.06));
-  filter: brightness(calc(1 - var(--cover) * 0.35));
-}
-/* a large title at the top of the copy column, the description set large at its foot */
-.g-card__copy { display: flex; flex-direction: column; justify-content: space-between; gap: 2rem; padding: clamp(0.5rem, 1.5vw, 1.25rem); }
-.g-card__t { font-size: clamp(2.75rem, 6.2vw, 6.75rem); font-weight: 500; line-height: 0.92; letter-spacing: -0.055em; }
-.g-card__p { font-size: clamp(1.25rem, 0.95rem + 0.95vw, 2rem); line-height: 1.28; letter-spacing: -0.03em; color: #4a4541; max-width: 24ch; text-wrap: pretty; }
-.g-card__media { position: relative; min-height: 0; border-radius: calc(var(--radius) * 0.7); overflow: hidden; }
-.g-card__media img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.g-studio { background: var(--wall); color: var(--ink); overflow: clip; }
+.g-studio__part { position: relative; }
+.g-studio img { position: absolute; max-width: none; height: auto; -webkit-mask-composite: source-in; mask-composite: intersect; }
+.g-studio :is(h2, .g-studio__intro, .g-studio__copy) { position: relative; }
+.g-studio h2 { font-size: clamp(3rem, 9.2vw, 11rem); }
+.g-studio h3 { font-size: clamp(2.5rem, 5vw, 5.5rem); font-weight: 500; line-height: 0.95; letter-spacing: -0.05em; text-wrap: balance; }
+.g-studio__intro { width: 25vw; margin-top: 2vw; font-size: var(--fs-lead); line-height: 1.35; letter-spacing: -0.02em; }
+.g-studio__copy p { margin-top: 1.25rem; max-width: 27em; font-size: clamp(1.125rem, 0.95rem + 0.6vw, 1.625rem); line-height: 1.32; letter-spacing: -0.025em; text-wrap: pretty; }
+.g-studio__part--consult { min-height: 74vw; padding: clamp(5rem, 9vw, 10rem) var(--gutter) 0; }
+.g-studio__part--consult img { width: 92vw; right: -8vw; top: 7vw; mask-image: linear-gradient(90deg, transparent 4%, #000 30%), linear-gradient(transparent 0, #000 22%, #000 72%, transparent); }
+.g-studio__part--consult .g-studio__copy { width: 31vw; margin-top: 7vw; }
+.g-studio__part--colour { min-height: 62vw; }
+.g-studio__part--colour img { width: 74vw; left: -6vw; top: 0; mask-image: linear-gradient(90deg, #000 66%, transparent 96%), linear-gradient(transparent 0, #000 24%, #000 76%, transparent); }
+.g-studio__part--colour .g-studio__copy { width: 34vw; margin-left: auto; margin-right: var(--gutter); padding-top: 21vw; }
+.g-studio__part--care { min-height: 66vw; }
+.g-studio__part--care img { width: 86vw; right: -9vw; top: 0; mask-image: linear-gradient(90deg, transparent 4%, #000 34%), linear-gradient(transparent 0, #000 20%, #000 82%, transparent); }
+.g-studio__part--care .g-studio__copy { width: 32vw; margin-left: var(--gutter); padding-top: 37vw; }
+/* phones: each photo sits above its words */
 @media (max-width: 800px) {
-  .g-stack { grid-auto-rows: 1fr; } /* equal cards whatever the copy length */
-  .g-card { grid-template-columns: 1fr; grid-template-rows: auto 1fr; height: auto; }
-  .g-card__media { aspect-ratio: 4 / 3; order: -1; }
-  .g-card__t { font-size: clamp(2.5rem, 11vw, 3.5rem); }
-  .g-card__copy { gap: 1.25rem; }
+  .g-studio .g-studio__part { min-height: 0; padding: 0 var(--gutter) 3rem; }
+  .g-studio .g-studio__part--consult { padding-top: 5rem; }
+  .g-studio .g-studio__copy { width: auto; margin: 0; padding-top: 88vw; }
+  .g-studio .g-studio__part--consult .g-studio__copy { padding-top: 82vw; }
+  .g-studio__intro { width: auto; max-width: 34ch; margin-top: 1rem; }
+  .g-studio img { width: 135vw; }
+  .g-studio__part--consult img { right: -26vw; top: auto; bottom: 11rem; }
+  .g-studio__part--colour img { left: -34vw; }
+  .g-studio__part--care img { right: -14vw; }
 }
 
 /* ---------- Gallery (lookbook mechanics kept from the homepage) ---------- */
@@ -502,9 +509,7 @@ body.sheet-open .g-nav { color: var(--paper); background: transparent; backdrop-
 
 .lookbook {
   position: relative;
-  height: min(92svh, 1100px); min-height: 520px;
-  margin-inline: var(--gutter);
-  border-radius: var(--radius);
+  height: 100svh; min-height: 520px; /* edge to edge, square corners */
   background: var(--ink); color: var(--paper);
   overflow: hidden; isolation: isolate;
 }
@@ -518,7 +523,9 @@ body.sheet-open .g-nav { color: var(--paper); background: transparent; backdrop-
 
 .lookbook__ui {
   position: absolute; z-index: 60;
-  left: clamp(1.25rem, 2.5vw, 2.25rem); right: clamp(1.25rem, 2.5vw, 2.25rem); bottom: clamp(1.25rem, 2.5vw, 2.25rem);
+  /* lines up with the section titles, also where the page's column stops growing */
+  --side: max(var(--gutter), calc((100% - var(--wrap)) / 2 + var(--gutter)));
+  left: var(--side); right: var(--side); bottom: clamp(1.25rem, 2.5vw, 2.25rem);
   display: flex; justify-content: space-between; align-items: flex-end; gap: 1.5rem; flex-wrap: wrap;
 }
 .lookbook__label { display: flex; flex-direction: column; gap: 0.35rem; }
@@ -526,13 +533,13 @@ body.sheet-open .g-nav { color: var(--paper); background: transparent; backdrop-
 .lookbook__name { font-size: clamp(2rem, 4.6vw, 4.75rem); font-weight: 500; letter-spacing: -0.05em; line-height: 0.95; transition: opacity 0.35s ease, transform 0.5s var(--ease-osmo); }
 .lookbook__name.is-swapping { opacity: 0; transform: translateY(12px); }
 
-.lookbook__strip { display: flex; gap: 6px; padding: 6px; border-radius: calc(var(--radius) * 0.6); background: rgba(14, 13, 12, 0.55); }
-.lookbook__thumb { position: relative; width: 84px; height: 56px; padding: 0; border: 0; border-radius: 8px; background: var(--ink); cursor: pointer; overflow: hidden; }
+.lookbook__strip { display: flex; gap: 6px; padding: 6px; background: rgba(14, 13, 12, 0.55); }
+.lookbook__thumb { position: relative; width: 84px; height: 56px; padding: 0; border: 0; background: var(--ink); cursor: pointer; overflow: hidden; }
 .lookbook__thumb picture { display: contents; }
 .lookbook__thumb img { width: 100%; height: 100%; object-fit: cover; opacity: 0.5; filter: grayscale(0.6); transition: opacity 0.4s ease, filter 0.4s ease, transform 0.6s var(--ease); }
 .lookbook__thumb:hover img, .lookbook__thumb:focus-visible img { opacity: 0.9; filter: none; transform: scale(1.08); }
 .lookbook__thumb[aria-pressed="true"] img { opacity: 1; filter: none; }
-.lookbook__thumb::after { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 2px var(--paper); opacity: 0; transition: opacity 0.4s ease; }
+.lookbook__thumb::after { content: ""; position: absolute; inset: 0; box-shadow: inset 0 0 0 2px var(--paper); opacity: 0; transition: opacity 0.4s ease; }
 .lookbook__thumb[aria-pressed="true"]::after { opacity: 1; }
 
 /* phones, every iPad (the widest is 1376px) and small laptops: thumbnails always sit
@@ -541,7 +548,7 @@ body.sheet-open .g-nav { color: var(--paper); background: transparent; backdrop-
   .lookbook__ui { flex-direction: column; align-items: flex-start; }
 }
 @media (max-width: 700px) {
-  .lookbook { height: 82svh; margin-inline: 0.75rem; }
+  .lookbook { height: 82svh; }
   .lookbook__thumb { flex: 0 1 44px; min-width: 0; height: 58px; }
   .lookbook__strip { gap: 4px; padding: 4px; max-width: 100%; }
 }
@@ -555,7 +562,7 @@ body.sheet-open .g-nav { color: var(--paper); background: transparent; backdrop-
 /* ---------- Details: three close-ups ---------- */
 
 .g-details { display: grid; grid-template-columns: 1fr 1.5625fr 1fr; gap: clamp(0.75rem, 1.2vw, 1.25rem); padding-bottom: clamp(0.75rem, 1.2vw, 1.25rem); }
-.g-details img { display: block; width: 100%; height: 100%; aspect-ratio: 4 / 5; object-fit: cover; border-radius: var(--radius); }
+.g-details img { display: block; width: 100%; height: 100%; aspect-ratio: 4 / 5; object-fit: cover; }
 .g-details img:nth-child(2) { aspect-ratio: 5 / 4; }
 @media (max-width: 700px) {
   .g-details { grid-template-columns: 1fr 1fr; }
@@ -570,7 +577,6 @@ body.sheet-open .g-nav { color: var(--paper); background: transparent; backdrop-
   display: flex; flex-direction: column; gap: 1rem;
   min-height: min(64svh, 640px);
   padding: clamp(1.5rem, 3vw, 3rem);
-  border-radius: var(--radius);
 }
 .g-cta--book { background: var(--accent); color: var(--paper); }
 .g-cta .g-kicker { color: inherit; opacity: 0.75; }
@@ -595,7 +601,7 @@ body.sheet-open .g-nav { color: var(--paper); background: transparent; backdrop-
 /* ---------- Visit facts ---------- */
 
 .g-visit { padding-block: var(--section); display: grid; gap: clamp(3rem, 6vw, 5rem); }
-.g-visit__front { margin: 0; border-radius: var(--radius); overflow: hidden; aspect-ratio: 16 / 9; max-height: 88svh; width: 100%; }
+.g-visit__front { margin: 0; overflow: hidden; aspect-ratio: 16 / 9; max-height: 88svh; width: 100%; }
 .g-visit__front img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 40% 25%; }
 @media (max-width: 700px) { .g-visit__front { aspect-ratio: 4 / 3; } }
 .g-facts { display: grid; grid-template-columns: repeat(4, 1fr); gap: 2rem; margin: 0; }
@@ -619,7 +625,7 @@ body.sheet-open .g-nav { color: var(--paper); background: transparent; backdrop-
   --map-shade: #1d2333; /* shadows and the shaded sides of buildings */
   position: relative; margin: 0;
   aspect-ratio: 16 / 9; max-height: 88svh; width: 100%;
-  border-radius: var(--radius); overflow: hidden; isolation: isolate;
+  overflow: hidden; isolation: isolate;
   background: var(--ground);
 }
 .g-map__canvas { position: absolute; inset: 0; display: block; }
@@ -723,13 +729,13 @@ body.sheet-open .g-nav { color: var(--paper); background: transparent; backdrop-
 .g-map__legend {
   position: absolute; z-index: 2; top: clamp(1rem, 2vw, 1.75rem); right: clamp(1rem, 2vw, 1.75rem);
   width: min(320px, 40%);
-  padding: 1.25rem 1.25rem 0.75rem; border-radius: calc(var(--radius) * 0.7);
+  padding: 1.25rem 1.25rem 0.75rem;
   background: var(--paper); box-shadow: 0 24px 60px -30px rgba(14, 13, 12, 0.45);
 }
 .g-map__legend .g-kicker { margin-bottom: 0.75rem; }
 .g-map__legend li {
   display: grid; grid-template-columns: 2.25rem 1fr auto; align-items: center;
-  margin-inline: -0.6rem; padding: 0.6rem; border-top: 1px solid var(--line); border-radius: 10px;
+  margin-inline: -0.6rem; padding: 0.6rem; border-top: 1px solid var(--line);
   cursor: default; transition: background-color 0.3s ease, color 0.3s ease;
 }
 .g-map__legend li:first-child { border-top-color: transparent; }
@@ -742,12 +748,12 @@ body.sheet-open .g-nav { color: var(--paper); background: transparent; backdrop-
 .g-map__legend li.is-hot .g-map__n { color: var(--accent-soft); }
 
 .g-map__cta { position: absolute; z-index: 2; right: clamp(1rem, 2vw, 1.75rem); bottom: clamp(1rem, 2vw, 1.75rem); background: var(--paper); color: var(--ink); }
-.g-map__credit { position: absolute; z-index: 2; left: clamp(1rem, 2vw, 1.75rem); bottom: clamp(1rem, 2vw, 1.75rem); font-size: 0.75rem; color: var(--mute); background: rgba(251, 249, 245, 0.88); padding: 0.2rem 0.55rem; border-radius: 6px; }
+.g-map__credit { position: absolute; z-index: 2; left: clamp(1rem, 2vw, 1.75rem); bottom: clamp(1rem, 2vw, 1.75rem); font-size: 0.75rem; color: var(--mute); background: rgba(251, 249, 245, 0.88); padding: 0.2rem 0.55rem; }
 .g-map__credit a { text-decoration: underline; text-underline-offset: 0.15em; }
 
 @media (max-width: 800px) {
-  .g-map { aspect-ratio: auto; max-height: none; overflow: visible; background: none; border-radius: 0; }
-  .g-map__canvas { position: relative; display: block; aspect-ratio: 4 / 5; border-radius: var(--radius); overflow: hidden; background: var(--ground); }
+  .g-map { aspect-ratio: auto; max-height: none; overflow: visible; background: none; }
+  .g-map__canvas { position: relative; display: block; aspect-ratio: 4 / 5; overflow: hidden; background: var(--ground); }
   .gm-labels text { font-size: 20px; stroke-width: 5px; }
   .gm-labels .gm-lbl-div { font-size: 15px; }
   /* the phone crop keeps only the middle of the map: pull the lake name in from
@@ -798,10 +804,7 @@ body.sheet-open .g-nav { color: var(--paper); background: transparent; backdrop-
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
   html { scroll-behavior: auto; }
-  .g-cap { --o: 1 !important; }
-  .g-words__line { transform: none; }
-  .g-reel { margin-top: 0; height: auto; }
-  .g-reel__frame { position: relative; height: 80svh; }
+  .js .g-hero { height: auto; }
   [data-words] .w { opacity: 1; }
 }
 
@@ -837,7 +840,6 @@ html:not(.js) .services__panels > .menu-panel { grid-area: auto; }
    The width matches PHONE in grand.js. */
 .menu-panel__what { white-space: pre; }
 @media (max-width: 640px) {
-  .g-words { padding-bottom: 0.875rem; } /* room for the g's tail: this section clips its overflow */
   .services { padding-top: 0.375rem; }
   .services > .g-wrap { display: flex; flex-direction: column; gap: 1.25rem; }
   .services .g-sechead { margin-bottom: 0; }
@@ -909,7 +911,7 @@ html:not(.js) .services__panels > .menu-panel { grid-area: auto; }
 
 .g-svc-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr)); gap: clamp(1.5rem, 3vw, 2.5rem); }
 .g-svc a { display: grid; gap: 1rem; }
-.g-svc__media { aspect-ratio: 4 / 5; overflow: hidden; border-radius: var(--radius); background: var(--stone); }
+.g-svc__media { aspect-ratio: 4 / 5; overflow: hidden; background: var(--stone); }
 .g-svc__media img { width: 100%; height: 100%; object-fit: cover; transition: transform 1.2s var(--ease-osmo); }
 .g-svc a:hover .g-svc__media img { transform: scale(1.04); }
 .g-svc__t { font-size: clamp(1.75rem, 2.6vw, 2.5rem); font-weight: 500; letter-spacing: -0.045em; line-height: 1.05; }
@@ -921,7 +923,7 @@ html:not(.js) .services__panels > .menu-panel { grid-area: auto; }
 .g-service__grid { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); gap: clamp(2.5rem, 7vw, 8rem); align-items: start; }
 .g-service__h2 { margin: clamp(2.5rem, 5vw, 4rem) 0 1.25rem; font-size: var(--fs-h2); font-weight: 500; line-height: 1.02; letter-spacing: -0.045em; }
 .g-service__p { max-width: 52ch; font-size: var(--fs-lead); line-height: 1.45; letter-spacing: -0.02em; }
-.g-service__media { position: sticky; top: calc(var(--nav-h) + 1.5rem); aspect-ratio: 4 / 5; overflow: hidden; border-radius: var(--radius); background: var(--stone); }
+.g-service__media { position: sticky; top: calc(var(--nav-h) + 1.5rem); aspect-ratio: 4 / 5; overflow: hidden; background: var(--stone); }
 .g-service__media img { width: 100%; height: 100%; object-fit: cover; }
 .g-service__faq { margin-top: clamp(3rem, 6vw, 5rem); border-top: 0; }
 .g-service__faq .g-service__h2 { padding-bottom: 1.25rem; margin-bottom: 0; border-bottom: 1px solid var(--text); }

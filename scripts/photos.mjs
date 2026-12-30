@@ -2,7 +2,7 @@
 // Originals live in src/assets/COL (colour), src/assets/BW (black and white) and, for the salon's phone
 // photos, loose in src/assets. They are too big for git
 // and are never copied to the site; only the crops written to src/assets/img/ (and the social image) are.
-// Each line: [output, original, aspect ratio, output width, centre x, centre y, zoom, options]
+// Each line: [output, original, aspect ratio, output width, centre x, centre y, zoom]
 // Centre is 0-1 across the original; zoom 1 is the largest crop of that shape that fits.
 import { mkdirSync } from "node:fs";
 import { dirname } from "node:path";
@@ -14,22 +14,17 @@ const BUBBLE = [1, 640];
 const thumb = (name) => name.replace(/\.webp$/, "-thumb.webp");
 
 const PHOTOS = [
-  // Hero: darkened so the white headline reads over the pale walls
-  ["hero-stylist.webp", "BW/AMP0099", 1.3, 2000, 0.4, 0.5, 1, { darken: 0.58 }],
-  ["hero-stylist-1000.webp", "BW/AMP0099", 1.3, 1000, 0.4, 0.5, 1, { darken: 0.58 }],
+  // The hero photo is made by mirror.mjs, the clippers by cutout.mjs
   // Homepage sections
   ["salon-stylist.webp", "COL/AMP0065-Portrait", 4 / 3, 1400, 0.6, 0.45, 1.25],
   ["salon-interior.webp", "COL/AMP0008", 4 / 3, 1000, 0.5, 0.5, 1],
   ["storefront.webp", "COL/AMP0244", 16 / 9, 2000, 0.47, 0.3, 1.06],
-  ["studio/consultation.webp", "COL/AMP0099", 1, 1400, 0.36, 0.5, 1],
-  ["studio/colour.webp", "COL/AMP0239", 1, 1400, 0.42, 0.62, 1.7],
-  ["studio/care.webp", "COL/AMP0233", 1, 1400, 0.46, 0.5, 1],
+  ["studio/consultation.webp", "COL/AMP0052", 1.5, 2000, 0.5, 0.5, 1],
+  ["studio/colour.webp", "COL/AMP0239", 1.5, 2000, 0.5, 0.5, 1],
+  ["studio/care.webp", "COL/AMP0133", 1.5, 2000, 0.5, 0.5, 1],
   ["details/cape.webp", "COL/AMP0108", 0.8, 1000, 0.4, 0.5, 1],
   ["details/tools.webp", "COL/AMP0124", 1.25, 1500, 0.5, 0.5, 1],
   ["details/footrest.webp", "COL/AMP0178", 0.8, 1000, 0.4, 0.5, 1.15],
-  ["words/cut.webp", "COL/AMP0115", 1.75, 900, 0.5, 0.45, 1.1],
-  ["words/colour.webp", "IMG_0673.jpeg", 1.75, 900, 0.5, 0.36, 1.2],
-  ["words/styling.webp", "COL/AMP0133", 1.75, 900, 0.4, 0.5, 1.1],
   // Service pages
   ["services/cut.webp", "COL/AMP0088", 1, 1400, 0.45, 0.5, 1],
   ["services/colour.webp", "IMG_0615.jpeg", 1, 1400, 0.5, 0.45, 1],
@@ -95,16 +90,15 @@ const PHOTOS = [
 
 const clamp = (n, max) => Math.round(Math.min(Math.max(n, 0), max));
 
-const cut = async ([out, src, ratio, width, cx, cy, zoom, { darken } = {}]) => {
+const cut = async ([out, src, ratio, width, cx, cy, zoom]) => {
   const path = `${SRC}assets/${/\.\w+$/.test(src) ? src : `${src}.jpg`}`;
   const { width: W, height: H } = (await sharp(path).metadata()).autoOrient; // phone photos carry a rotation flag
   const img = sharp(path).autoOrient();
   const w = Math.round(Math.min(W, H * ratio) / zoom);
   const h = Math.min(H, Math.round(w / ratio));
-  let crop = img
+  const crop = img
     .extract({ left: clamp(cx * W - w / 2, W - w), top: clamp(cy * H - h / 2, H - h), width: w, height: h })
     .resize(width, Math.round(width / ratio));
-  if (darken) crop = crop.gamma(1, 1.4).linear(darken, 0); // lift the face, then bring everything down
   const file = `${SRC}assets/img/${out}`;
   mkdirSync(dirname(file), { recursive: true });
   await (out.endsWith(".webp") ? crop.webp({ quality: 74, effort: 5 }) : crop.jpeg({ quality: 78, mozjpeg: true })).toFile(file);

@@ -11,7 +11,7 @@
     "audit": "node scripts/audit.mjs",
     "check": "npm run clean && npm run build && npm run audit",
     "test": "npm run check",
-    "photos": "node scripts/photos.mjs",
+    "photos": "node scripts/photos.mjs && node scripts/cutout.mjs && node scripts/mirror.mjs",
     "placeholders": "node scripts/make-placeholders.mjs"
   },
   "engines": {

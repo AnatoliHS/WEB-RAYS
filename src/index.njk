@@ -7,7 +7,7 @@ preloadHero: true
   The homepage: the "Grand" design. Title and description fall back to site.json.
   Borrowed from hugeinc.com's design language: one grotesk at enormous display sizes, tracked tight, sentence
   case with full stops; warm cream against near-black, one hot accent; giant words with photos opening between
-  them on scroll, sticky stacking cards, a big Book block and a sign-off footer. Rays keeps the bubble Services
+  them on scroll, a big Book block and a sign-off footer. Rays keeps the bubble Services
   and the Lookbook gallery.
   Styles: assets/css/grand.css · Behaviour: assets/js/grand.js
   Every word here is in the HTML: the scripts only animate what is already on the page.
@@ -15,18 +15,21 @@ preloadHero: true
 {%- import "partials/macros.njk" as m %}
 {%- set a = site.business.address %}
 
-{# ---------- Hero: black stage and portrait with the display type across it; it lifts away on scroll and the studio reel is already full screen behind it ---------- #}
-<section class="g-hero" id="top" aria-labelledby="g-hero-title">
-  <div class="g-hero__stage" data-hero data-ground="dark">
-    <figure class="g-hero__media">
+{# ---------- Hero: the salon video plays in the mirror beside the stylist. Scrolling moves in on the glass until the
+     video is the whole screen (grand.js). The photo is whole except for the glass: scripts/mirror.mjs ---------- #}
+<section class="g-hero" id="top" data-hero data-ground="dark" aria-labelledby="g-hero-title">
+  <div class="g-hero__stage">
+    <video class="g-hero__video" src="/assets/video/salon.mp4" poster="/assets/video/salon-poster.jpg" width="1920" height="1080" preload="auto" muted loop playsinline aria-hidden="true"></video>
+    <div class="g-hero__scene">
       <img
-        src="/assets/img/hero-stylist.webp"
-        srcset="/assets/img/hero-stylist-1000.webp 1000w, /assets/img/hero-stylist.webp 2000w"
-        sizes="(orientation: portrait) 130vh, max(54vw, 130vh)"
-        width="2000" height="1538"
-        alt="Black and white photo of the {{ site.shortName }} stylist laughing behind a client in the chair, scissors and comb in hand"
+        src="/assets/img/hero-mirror.webp"
+        srcset="/assets/img/hero-mirror-1300.webp 1300w, /assets/img/hero-mirror.webp 2600w"
+        sizes="(max-aspect-ratio: 6/5) 80vh, 120vh"
+        width="2600" height="1844"
+        alt="The {{ site.shortName }} stylist laughing behind a client in the chair, scissors and comb in hand, beside a wood-framed mirror"
         fetchpriority="high" eleventy:ignore>
-    </figure>
+      <i class="g-hero__foot" aria-hidden="true"></i>
+    </div>
     <div class="g-wrap g-hero__copy">
       <h1 id="g-hero-title" class="g-display g-hero__title">
         <span class="g-line"><span>Hair &amp; beauty</span></span>
@@ -35,14 +38,7 @@ preloadHero: true
       </h1>
       <div class="g-hero__meta">
         <p>A personal salon on Division Street for cuts, colour and styling, taken at your pace.</p>
-        <a class="g-arrow-link" href="#services">See our services <i class="is-s" aria-hidden="true"></i></a>
       </div>
-    </div>
-  </div>
-
-  <div class="g-reel" data-reel data-ground="light">
-    <div class="g-reel__frame">
-      <video class="g-reel__clip" src="/assets/video/salon.mp4" poster="/assets/video/salon-poster.jpg" width="1920" height="1080" preload="metadata" muted loop playsinline aria-hidden="true"></video>
     </div>
   </div>
 </section>
@@ -55,55 +51,40 @@ preloadHero: true
   <figure class="g-intro__media"><img src="/assets/img/salon-stylist.webp" width="1400" height="1050" loading="lazy" alt="The {{ site.shortName }} stylist standing with arms folded in the middle of the busy salon" eleventy:ignore></figure>
 </section>
 
-{# ---------- Studio: sticky stacking cards ---------- #}
-<section class="g-studio" id="studio" data-ground="dark" aria-labelledby="g-studio-title">
-  <div class="g-wrap">
-    <header class="g-sechead g-sechead--split">
-      <div>
-        <h2 id="g-studio-title" class="g-h1">One chair. Start&nbsp;to&nbsp;finish.</h2>
-      </div>
-      <p class="g-sechead__aside">{{ site.shortName }} is an intimate, unhurried salon. You're seen by name and never rushed, with one stylist from consultation to the final mirror check.</p>
-    </header>
-
-    <ol class="g-stack">
-      <li class="g-card" style="--n:0">
-        <div class="g-card__copy">
-          <h3 class="g-card__t">Consultation<br>first.</h3>
-          <p class="g-card__p">Every visit begins with a proper conversation about your hair, your routine and how you want to feel walking out.</p>
-        </div>
-        <figure class="g-card__media"><img src="/assets/img/studio/consultation.webp" width="1400" height="1400" loading="lazy" alt="The stylist holding out a section of a client's hair, gold scissors in hand" style="object-position:50% 15%" eleventy:ignore></figure>
-      </li>
-      <li class="g-card" style="--n:1">
-        <div class="g-card__copy">
-          <h3 class="g-card__t">Considered<br>colour.</h3>
-          <p class="g-card__p">Tones chosen for your skin, your style and the upkeep you actually want, from soft and lived-in to a confident change.</p>
-        </div>
-        <figure class="g-card__media"><img src="/assets/img/studio/colour.webp" width="1400" height="1400" loading="lazy" alt="Red boxes of Calura hair colour on the wooden counter" eleventy:ignore></figure>
-      </li>
-      <li class="g-card" style="--n:2">
-        <div class="g-card__copy">
-          <h3 class="g-card__t">Care at<br>home.</h3>
-          <p class="g-card__p">Simple, honest advice so your hair looks just as good on day five as it did leaving the chair.</p>
-        </div>
-        <figure class="g-card__media"><img src="/assets/img/studio/care.webp" width="1400" height="1400" loading="lazy" alt="Men's grooming products and a wooden comb on the counter: cologne, shampoo and hair mousse" eleventy:ignore></figure>
-      </li>
-    </ol>
+{# ---------- Studio: the stylist's hands reach in from the page edges; the salon wall is the background ---------- #}
+<section class="g-studio" id="studio" data-ground="wall" aria-labelledby="g-studio-title">
+  <div class="g-studio__part g-studio__part--consult">
+    <img src="/assets/img/studio/consultation.webp" width="2000" height="1333" loading="lazy" alt="The stylist's hand holding gold thinning scissors" eleventy:ignore>
+    <h2 id="g-studio-title" class="g-h1">One chair.<br>Start to finish.</h2>
+    <p class="g-studio__intro">{{ site.shortName }} is an intimate, unhurried salon. You're seen by name and never rushed, with one stylist from consultation to the final mirror check.</p>
+    <div class="g-studio__copy">
+      <h3>Consultation first.</h3>
+      <p>Every visit begins with a proper conversation about your hair, your routine and how you want to feel walking out.</p>
+    </div>
+  </div>
+  <div class="g-studio__part g-studio__part--colour">
+    <img src="/assets/img/studio/colour.webp" width="2000" height="1333" loading="lazy" alt="Hands choosing between boxes of hair colour" eleventy:ignore>
+    <div class="g-studio__copy">
+      <h3>Considered colour.</h3>
+      <p>Tones chosen for your skin, your style and the upkeep you actually want, from soft and lived-in to a confident change.</p>
+    </div>
+  </div>
+  <div class="g-studio__part g-studio__part--care">
+    <img src="/assets/img/studio/care.webp" width="2000" height="1333" loading="lazy" alt="Drying a length of hair around a large round brush" eleventy:ignore>
+    <div class="g-studio__copy">
+      <h3>Care at home.</h3>
+      <p>Simple, honest advice so your hair looks just as good on day five as it did leaving the chair.</p>
+    </div>
   </div>
 </section>
 
-{# ---------- Words & pictures: photo capsules open between the words as you scroll ---------- #}
-<section class="g-words" data-ground="light" aria-label="Cut, colour, styling and care" data-words-pics>
-  <p class="g-words__line" data-dir="1">
-    <span>Cut</span>
-    <span class="g-cap" data-k="0"><img src="/assets/img/words/cut.webp" width="900" height="514" alt="Hands trimming ends with gold scissors and a red comb" loading="lazy" eleventy:ignore></span>
-    <span>colour</span>
-    <span class="g-cap" data-k="1"><img src="/assets/img/words/colour.webp" width="900" height="514" alt="Honey-blonde highlights, close up" loading="lazy" eleventy:ignore></span>
-  </p>
-  <p class="g-words__line g-words__line--end" data-dir="-1">
-    <span>styling</span>
-    <span class="g-cap" data-k="2"><img src="/assets/img/words/styling.webp" width="900" height="514" alt="Hair drying around a round brush" loading="lazy" eleventy:ignore></span>
-    <span>&amp;&nbsp;care.</span>
-  </p>
+{# ---------- Behind the clippers: the four words slide out from behind them as you scroll.
+     The photo is cut out by scripts/cutout.mjs ---------- #}
+<section class="g-behind" data-ground="light" aria-label="Cut, colour, styling and care" data-behind>
+  <div class="g-behind__stage">
+    <p><span><span>Cut</span></span> <span><span>colour</span></span> <span><span>styling</span></span> <span><span>&amp;&nbsp;care.</span></span></p>
+    <img src="/assets/img/clippers.webp" width="1400" height="1668" alt="Teal hair clippers" loading="lazy" eleventy:ignore>
+  </div>
 </section>
 
 {# ---------- Services: tabs + bubble cluster. Every panel is in the HTML and readable without JS;
@@ -112,7 +93,7 @@ preloadHero: true
 <section class="services" id="services" data-ground="light" aria-labelledby="services-title">
   <div class="g-wrap">
     <header class="g-sechead">
-      <h2 id="services-title" class="g-h1">Services, considered.</h2>
+      <h2 id="services-title" class="g-h1">Services</h2>
     </header>
 
     <div class="services__tabs" role="tablist" aria-label="Service categories">

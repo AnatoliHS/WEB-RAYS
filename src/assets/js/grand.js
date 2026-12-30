@@ -15,12 +15,12 @@ setTimeout(() => document.body.classList.add("is-loaded"), 1500);
 
 // ---------- Nav: always visible; clear over the hero, solid once scrolled ----------
 const nav = document.getElementById("g-nav");
-const heroStage = document.querySelector("[data-hero]");
+const hero = document.querySelector("[data-hero]");
 const setNav = () => {
   const y = window.scrollY;
-  // over the black hero the bar stays clear with light text; past it, the cream bar.
-  // Pages without the hero (services, 404) start on cream, so the bar is solid from the top.
-  const heroEnd = heroStage ? heroStage.offsetHeight - nav.offsetHeight : -1;
+  // at the top of the homepage the bar is clear with light text, so the photo runs up behind it; the solid bar
+  // comes in as soon as you scroll. Pages without the hero (services, 404) have the solid bar from the top.
+  const heroEnd = hero ? 24 : -1;
   nav.classList.toggle("is-on-dark", y < heroEnd);
   nav.classList.toggle("is-scrolled", y > heroEnd);
 };
@@ -59,17 +59,51 @@ const setNav = () => {
   window.matchMedia("(min-width: 901px)").addEventListener("change", (e) => { if (e.matches) set(false); });
 })();
 
-// ---------- Reel: waits behind the hero (CSS); the clip plays only while some of it is uncovered ----------
-const reel = document.querySelector("[data-reel]");
-const clip = reel && reel.querySelector("video");
-let clipOn = false;
-const playReel = () => {
-  if (!clip || reduce) return; // poster only
-  const on = heroStage.getBoundingClientRect().bottom < window.innerHeight - 1 && reel.getBoundingClientRect().bottom > 0;
-  if (on === clipOn) return;
-  clipOn = on;
-  on ? clip.play().catch(() => {}) : clip.pause();
-};
+// ---------- Hero: the camera moves in on the mirror until the glass, and the video in it, is the whole screen ----------
+const mix = (a, b, t) => a + (b - a) * t;
+const smooth = (a, b, v) => { const t = clamp01((v - a) / (b - a)); return t * t * (3 - 2 * t); };
+const paintHero = (() => {
+  if (!hero) return () => {};
+  const stage = hero.querySelector(".g-hero__stage");
+  const scene = hero.querySelector(".g-hero__scene");
+  const copy = hero.querySelector(".g-hero__copy");
+  const video = hero.querySelector("video");
+  let playing = false;
+  return () => {
+    const box = hero.getBoundingClientRect();
+    const seen = box.bottom > 0;
+    if (!reduce && seen !== playing) { // with reduced motion the mirror holds the poster
+      playing = seen;
+      seen ? video.play().catch(() => {}) : video.pause();
+    }
+    if (!seen) return;
+    const p = reduce ? 0 : clamp01(-box.top / Math.max(1, hero.offsetHeight - stage.offsetHeight));
+    const W = stage.clientWidth, H = stage.clientHeight;
+    const w = scene.offsetWidth, h = scene.offsetHeight, x0 = scene.offsetLeft, y0 = scene.offsetTop;
+    // the open part of the glass is 0.427 of the photo's width and 0.63 of its height; zoom until that covers the screen
+    const zoom = Math.max(W / (0.427 * w), H / (0.63 * h)) * 1.02;
+    const s = Math.pow(zoom, smooth(0, 0.82, p));
+    const t = (s - 1) / (zoom - 1); // position follows the zoom, so it moves like a camera
+    const x = mix(x0, W - w * zoom, t), y = mix(y0, H / 2 - 0.345 * h * zoom, t);
+    stage.style.setProperty("--top-shade", 1 - smooth(0, 0.12, p));
+    scene.style.transform = `translate(${x - x0}px, ${y - y0}px) scale(${s})`;
+    // the video starts the size of the glass, dimmed like the photo, and ends the size of the screen
+    const left = x0 + 0.523 * w, right = Math.min(W, x0 + w);
+    const bh = Math.min(H, y0 + 0.93 * h), bw = Math.max(bh * 16 / 9, right - left);
+    const vx = Math.min(mix((left + right - bw) / 2, 0, t), Math.max(0, x + 0.52 * w * s));
+    const vw = Math.max(mix(bw, W, t), W - vx), vh = Math.max(mix(bh, H, t), Math.min(H, y + 0.93 * h * s));
+    Object.assign(video.style, { left: `${vx}px`, width: `${vw}px`, height: `${vh}px`, filter: t < 1 ? `brightness(${mix(0.86, 1, t)})` : "" });
+    // the words slide off to the left; on phones the growing photo pushes them down
+    if (getComputedStyle(copy).position === "absolute") {
+      copy.style.transform = `translateY(${Math.max(0, y + h * s - y0 - h)}px)`;
+      copy.style.opacity = "";
+    } else {
+      copy.style.transform = `translateX(${-smooth(0, 0.3, p) * 75}vw)`;
+      copy.style.opacity = 1 - smooth(0.04, 0.24, p);
+    }
+    copy.style.visibility = p > 0.5 ? "hidden" : "";
+  };
+})();
 
 // ---------- Statements: words light up as they scroll through ----------
 const wordBlocks = [...document.querySelectorAll("[data-words]")].map((el) => {
@@ -99,56 +133,39 @@ const paintWords = () => {
   });
 };
 
-// ---------- Studio cards: each one sinks back as the next slides over it ----------
-const cards = [...document.querySelectorAll(".g-card")];
-const paintCards = () => {
-  if (reduce) return;
-  cards.forEach((card, n) => {
-    const next = cards[n + 1];
-    if (!next) return;
-    const a = card.getBoundingClientRect();
-    const b = next.getBoundingClientRect();
-    card.style.setProperty("--cover", clamp01(1 - (b.top - a.top) / a.height).toFixed(3));
-  });
-};
-
-// ---------- Words & pictures: capsules open, lines slide in, all from scroll ----------
-const wordsPics = document.querySelector("[data-words-pics]");
-const wpLines = wordsPics ? [...wordsPics.querySelectorAll(".g-words__line")] : [];
-const wpCaps = wordsPics ? [...wordsPics.querySelectorAll(".g-cap")] : [];
-const ease = (t) => 1 - Math.pow(1 - t, 3);
-const paintWordsPics = () => {
-  if (!wordsPics || reduce) return;
-  const r = wordsPics.getBoundingClientRect();
+// ---------- Behind the clippers: the words slide out as the section scrolls up to the middle of the screen ----------
+const behind = document.querySelector("[data-behind]");
+const paintBehind = () => {
+  if (!behind || reduce) return; // the words simply stand in place
+  const r = behind.getBoundingClientRect();
   const vh = window.innerHeight;
-  // 0 as the section's top enters the screen, 1 once it is a little above the middle
-  const p = clamp01((vh - r.top) / (vh * 0.75));
-  wpLines.forEach((line) => line.style.setProperty("--x", ((1 - ease(p)) * 14 * Number(line.dataset.dir)).toFixed(2)));
-  wpCaps.forEach((cap) => {
-    const k = Number(cap.dataset.k);
-    cap.style.setProperty("--o", ease(clamp01((p - 0.12 - k * 0.14) / 0.5)).toFixed(3));
-  });
+  const p = clamp01(((vh - r.top) / ((vh + r.height) / 2)) * 1.12 - 0.12);
+  behind.style.setProperty("--p", (p * p * (3 - 2 * p)).toFixed(4));
 };
 
 // ---------- One ground for the whole page: the ground of the section at the middle of the screen ----------
 const root = document.documentElement;
 const grounds = [...document.querySelectorAll("[data-ground]")];
-let pageDark = null;
+let pageGround = null;
 const paintGround = () => {
   const mid = window.innerHeight * 0.5;
-  let dark = false;
+  let ground = "light";
   for (const sec of grounds) {
     const r = sec.getBoundingClientRect();
-    if (r.top <= mid && r.bottom > mid) { dark = sec.dataset.ground === "dark"; break; }
+    if (r.top <= mid && r.bottom > mid) { ground = sec.dataset.ground; break; }
   }
   // the footer may never reach the middle: at the very bottom of the page it takes over anyway
-  if (window.scrollY >= root.scrollHeight - window.innerHeight - 2) dark = true;
-  if (dark !== pageDark) { pageDark = dark; root.classList.toggle("g-dark", dark); }
+  if (window.scrollY >= root.scrollHeight - window.innerHeight - 2) ground = "dark";
+  if (ground !== pageGround) {
+    pageGround = ground;
+    root.classList.toggle("g-dark", ground === "dark");
+    root.classList.toggle("g-wall", ground === "wall");
+  }
 };
 
 // one rAF-throttled scroll loop for everything scroll-driven
 let queued = false;
-const frame = () => { queued = false; setNav(); paintGround(); playReel(); paintWords(); paintWordsPics(); paintCards(); };
+const frame = () => { queued = false; setNav(); paintGround(); paintHero(); paintWords(); paintBehind(); };
 const queue = () => { if (!queued) { queued = true; requestAnimationFrame(frame); } };
 window.addEventListener("scroll", queue, { passive: true });
 window.addEventListener("resize", queue);
