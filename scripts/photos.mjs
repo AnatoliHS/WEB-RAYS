@@ -16,7 +16,6 @@ const thumb = (name) => name.replace(/\.webp$/, "-thumb.webp");
 const PHOTOS = [
   // The hero photo is made by mirror.mjs, the clippers by cutout.mjs
   // Homepage sections
-  ["salon-stylist.webp", "COL/AMP0065-Portrait", 4 / 3, 1400, 0.6, 0.45, 1.25],
   ["salon-interior.webp", "COL/AMP0008", 4 / 3, 1000, 0.5, 0.5, 1],
   ["storefront.webp", "COL/AMP0244", 16 / 9, 2000, 0.47, 0.3, 1.06],
   ["studio/consultation.webp", "COL/AMP0052", 1.5, 2000, 0.5, 0.5, 1],

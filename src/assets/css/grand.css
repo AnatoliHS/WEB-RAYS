@@ -337,15 +337,8 @@ body.sheet-open .g-nav { color: var(--paper); background: transparent; backdrop-
   .g-hero__copy { position: absolute; top: var(--photo); bottom: 0; padding-top: 1.25rem; background: var(--ink); }
 }
 
-/* ---------- Intro statement ---------- */
+/* ---------- Word reveal ---------- */
 
-.g-intro { padding-block: var(--section); display: grid; gap: 2rem; }
-.g-intro .g-statement { max-width: 24ch; }
-.g-intro__media { overflow: hidden; aspect-ratio: 4 / 3; }
-.g-intro__media img { width: 100%; height: 100%; object-fit: cover; }
-@media (min-width: 901px) {
-  .g-intro { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); align-items: center; gap: clamp(2.5rem, 5vw, 6rem); }
-}
 /* word reveal: dim words light up as they scroll in (grand.js sets --w-on per word) */
 [data-words] .w { opacity: 0.16; transition: opacity 0.35s linear; }
 [data-words] .w.on { opacity: 1; }
